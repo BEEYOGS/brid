@@ -2,10 +2,6 @@
 node_modules/
 dist/
 
-# Data pribadi mahasiswa (foto & Excel asli) - jangan di-commit ke repo publik
-data foto/
-DATA MAHASISWA ANGKATAN 2026.xlsx
-
 # Berkas sementara
 temp dpn.jpg
 _inspect_xlsx.py
