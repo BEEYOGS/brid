@@ -1,0 +1,511 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  AlertCircle,
+  CheckCircle2,
+  Crop,
+  Info,
+  Loader2,
+  Palette,
+  RefreshCw,
+  Sparkles,
+  Zap,
+} from 'lucide-react'
+import { ColorInput, ProgressBar } from '../ui'
+import { ShuffleLoader } from '../nyx/ShuffleLoader'
+import { CARD, PHOTO_COLOR_PRESETS, STATUS_META } from '../../lib/constants'
+import { renderCard } from '../../lib/imaging'
+import { getCutout } from '../../lib/background'
+import { countStatuses } from '../../lib/matching'
+import { cn, formatNumber } from '../../lib/utils'
+
+const THUMB_SCALE = 0.32
+const STATUS_DOT = {
+  exact: 'bg-emerald-500',
+  manual: 'bg-sky-500',
+  review: 'bg-amber-500',
+  missing: 'bg-rose-500',
+}
+
+const FILTERS = [
+  { key: 'all', label: 'Semua' },
+  { key: 'ready', label: 'Siap' },
+  { key: 'review', label: 'Perlu Cek' },
+  { key: 'missing', label: 'Tanpa Foto' },
+]
+
+export default function VerifyStep({
+  students,
+  frontImg,
+  layout,
+  photoCfg,
+  onPhotoCfgChange,
+  fontsReady,
+  previewStudentId,
+  onSelectPreview,
+  previewCutoutState,
+  notify,
+}) {
+  const [thumbs, setThumbs] = useState({})
+  const [renderState, setRenderState] = useState({ running: false, done: 0, total: students.length, error: null })
+  const [filter, setFilter] = useState('all')
+  const [reloadNonce, setReloadNonce] = useState(0)
+  const thumbsRef = useRef({})
+
+  const stats = useMemo(() => countStatuses(students), [students])
+  const isAi = photoCfg.mode === 'ai'
+
+  useEffect(() => {
+    let cancelled = false
+
+    if (!frontImg || !students.length) {
+      thumbsRef.current = {}
+      setThumbs({})
+      setRenderState({ running: false, done: 0, total: students.length, error: null })
+      return undefined
+    }
+
+    if (isAi) {
+      thumbsRef.current = {}
+      setThumbs({})
+      setRenderState({ running: false, done: 0, total: students.length, error: null })
+      return undefined
+    }
+
+    const total = students.length
+    let startTimer = null
+
+    const run = async () => {
+      try {
+        if (document.fonts?.ready) await document.fonts.ready
+      } catch {
+        /* abaikan */
+      }
+      await new Promise((resolve) => setTimeout(resolve, 30))
+      if (cancelled) return
+
+      thumbsRef.current = {}
+      setThumbs({})
+      setRenderState({ running: true, done: 0, total, error: null })
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(CARD.width * THUMB_SCALE)
+      canvas.height = Math.round(CARD.height * THUMB_SCALE)
+      let unsaved = 0
+
+      for (let i = 0; i < total; i += 1) {
+        if (cancelled) return
+        const student = students[i]
+        let cutout = null
+        if (student.photo) {
+          try {
+            cutout = await getCutout(student.photo, photoCfg, { maxDim: 360, cache: false })
+          } catch {
+            cutout = null
+          }
+        }
+        if (cancelled) return
+        renderCard(canvas, {
+          templateImg: frontImg,
+          cutout,
+          student,
+          layout,
+          photoCfg,
+          scale: THUMB_SCALE,
+        })
+        thumbsRef.current[student.id] = canvas.toDataURL('image/jpeg', 0.82)
+        unsaved += 1
+        if (unsaved >= 6 || i === total - 1) {
+          unsaved = 0
+          setThumbs({ ...thumbsRef.current })
+        }
+        setRenderState({ running: true, done: i + 1, total, error: null })
+        if (i % 2 === 1) await new Promise((resolve) => setTimeout(resolve, 0))
+      }
+      if (!cancelled) {
+        setThumbs({ ...thumbsRef.current })
+        setRenderState({ running: false, done: total, total, error: null })
+      }
+    }
+
+    // Debounce singkat: geser slider toleransi / crop / warna tidak memicu render berulang tiap tick
+    startTimer = setTimeout(() => {
+      run().catch((error) => {
+        if (cancelled) return
+        setRenderState({ running: false, done: 0, total, error: error?.message || String(error) })
+        notify?.(`Gagal merender pratinjau: ${error?.message || error}`, 'error')
+      })
+    }, 180)
+
+    return () => {
+      cancelled = true
+      clearTimeout(startTimer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    students,
+    frontImg,
+    layout,
+    photoCfg.mode,
+    photoCfg.tolerance,
+    photoCfg.bgColor,
+    photoCfg.cropY,
+    fontsReady,
+    reloadNonce,
+  ])
+
+  const filtered = useMemo(() => {
+    if (filter === 'all') return students
+    if (filter === 'ready') return students.filter((s) => s.status === 'exact' || s.status === 'manual')
+    if (filter === 'review') return students.filter((s) => s.status === 'review')
+    return students.filter((s) => s.status === 'missing' || !s.photo)
+  }, [students, filter])
+
+  const filterCounts = {
+    all: stats.total,
+    ready: stats.exact + stats.manual,
+    review: stats.review,
+    missing: stats.missing,
+  }
+
+  const renderPercent = renderState.total ? (renderState.done / renderState.total) * 100 : 0
+
+  const modeCard = (mode, icon, title, description, badge) => {
+    const Icon = icon
+    const active = photoCfg.mode === mode
+    return (
+      <button
+        type="button"
+        onClick={() => onPhotoCfgChange({ ...photoCfg, mode })}
+        className={cn(
+          'relative flex h-full flex-col rounded-xl border p-3 text-left transition',
+          active
+            ? 'border-brand-500 bg-brand-50/50 ring-2 ring-brand-100'
+            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60',
+        )}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className={cn('flex h-8 w-8 items-center justify-center rounded-lg', active ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-500')}>
+            <Icon className="h-4 w-4" />
+          </span>
+          {active ? (
+            <CheckCircle2 className="h-4 w-4 text-brand-700" />
+          ) : (
+            <span className="text-[10px] font-semibold text-slate-400">{badge}</span>
+          )}
+        </div>
+        <span className="mt-2 text-sm font-bold text-slate-900">{title}</span>
+        <span className="mt-0.5 text-[11px] leading-relaxed text-slate-500">{description}</span>
+        {active && badge && <span className="mt-1.5 text-[10px] font-semibold text-brand-700">{badge}</span>}
+      </button>
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* Mode & tolerance */}
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="mb-3 flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+              <Sparkles className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Hapus Latar &amp; Ganti Merah</h3>
+              <p className="text-[11px] text-slate-500">Pilih metode pemotongan latar foto</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            {modeCard('fast', Zap, 'Mode Cepat', 'Flood fill cerdas + matting tepi untuk latar studio polos.', 'Instan')}
+            {modeCard('ai', Sparkles, 'Mode AI', 'Deep learning ISNet — tepi rambut paling rapi. Disarankan untuk hasil cetak.', 'Model ±40 MB')}
+          </div>
+
+          {isAi ? (
+            <div className="mt-3 flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-[11px] leading-relaxed text-sky-800">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>
+                Mode AI berjalan di browser dan mengunduh model sekali saat pertama dipakai (butuh internet). Hasil tepi rambut paling
+                bersih — disarankan untuk ekspor final. Kecepatan otomatis memakai WebGPU bila tersedia.
+              </span>
+            </div>
+          ) : (
+            <div className={cn('mt-4', isAi && 'opacity-50')}>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label htmlFor="tolerance" className="text-xs font-semibold text-slate-700">
+                  Toleransi hapus latar
+                </label>
+                <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-700">
+                  {Math.round(photoCfg.tolerance)}%
+                </span>
+              </div>
+              <input
+                id="tolerance"
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={photoCfg.tolerance}
+                disabled={isAi}
+                onChange={(event) => onPhotoCfgChange({ ...photoCfg, tolerance: Number(event.target.value) })}
+                className="h-2 w-full cursor-pointer accent-brand-700"
+              />
+              <div className="mt-1 flex justify-between text-[10px] text-slate-400">
+                <span>Rendah</span>
+                <span>Tinggi</span>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
+                Naikkan bila masih ada sisa latar; turunkan bila bagian foto (rambut/baju) ikut terhapus.
+              </p>
+            </div>
+          )}
+
+          {previewCutoutState?.error && (
+            <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-[11px] leading-relaxed text-rose-700">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span className="min-w-0 flex-1 break-words">{previewCutoutState.error}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => previewCutoutState.reload?.()}
+                className="mt-1.5 inline-flex items-center gap-1.5 font-semibold text-rose-800 hover:underline"
+              >
+                <RefreshCw className="h-3 w-3" /> Coba lagi
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Color & crop */}
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="mb-3 flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+              <Palette className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Warna Latar &amp; Posisi Kepala</h3>
+              <p className="text-[11px] text-slate-500">Default merah maroon #9E2226</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            {PHOTO_COLOR_PRESETS.map((preset) => {
+              const active = preset.value.toUpperCase() === photoCfg.bgColor.toUpperCase()
+              return (
+                <button
+                  key={preset.value}
+                  type="button"
+                  onClick={() => onPhotoCfgChange({ ...photoCfg, bgColor: preset.value })}
+                  className={cn(
+                    'flex items-center gap-2 rounded-lg border px-2 py-2 text-left text-[11px] font-semibold transition',
+                    active
+                      ? 'border-brand-500 bg-brand-50/60 text-brand-800 ring-1 ring-brand-200'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50',
+                  )}
+                  title={`${preset.name} ${preset.value}`}
+                >
+                  <span
+                    className="h-4 w-4 shrink-0 rounded-full ring-1 ring-inset ring-black/15"
+                    style={{ backgroundColor: preset.value }}
+                  />
+                  <span className="truncate">{preset.name}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-end gap-3">
+            <ColorInput
+              label="Warna kustom"
+              value={photoCfg.bgColor}
+              onChange={(value) => onPhotoCfgChange({ ...photoCfg, bgColor: value })}
+              className="flex-1"
+            />
+            <div className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500 ring-1 ring-inset ring-slate-100">
+              Warna latar diterapkan di belakang foto — bukan pada template.
+            </div>
+          </div>
+
+          <div className="mt-4 border-t border-slate-100 pt-3">
+            <div className="mb-1.5 flex items-center justify-between">
+              <label htmlFor="cropY" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                <Crop className="h-3.5 w-3.5 text-slate-400" />
+                Posisi kepala di kotak foto
+              </label>
+              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-700">
+                {Math.round(photoCfg.cropY * 100)}%
+              </span>
+            </div>
+            <input
+              id="cropY"
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={Math.round(photoCfg.cropY * 100)}
+              onChange={(event) => onPhotoCfgChange({ ...photoCfg, cropY: Number(event.target.value) / 100 })}
+              className="h-2 w-full cursor-pointer accent-brand-700"
+            />
+            <div className="mt-1 flex justify-between text-[10px] text-slate-400">
+              <span>Atas (kepala aman)</span>
+              <span>Bawah</span>
+            </div>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
+              Komposisi otomatis ala pas foto: ukuran kepala diseragamkan antar mahasiswa, wajah di tengah, dan kepala tidak terpotong.
+              Geser untuk menambah ruang di atas kepala.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Verification grid */}
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-100 p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-bold tracking-tight text-slate-900">Lembar Verifikasi Kartu</h3>
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                Klik kartu mana pun untuk melihat versi besar di panel pratinjau (kanan).
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {isAi ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-700">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Mode AI — pratinjau per kartu
+                </span>
+              ) : renderState.running ? (
+                <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
+                  <ShuffleLoader count={4} size={7} rounded={2} blockClassName="bg-brand-600" />
+                  Merender {renderState.done} / {renderState.total} kartu
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {formatNumber(renderState.done || students.length)} kartu dirender
+                </span>
+              )}
+              {!isAi && (
+                <button
+                  type="button"
+                  onClick={() => setReloadNonce((n) => n + 1)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50"
+                  title="Render ulang semua pratinjau"
+                >
+                  <RefreshCw className={cn('h-3.5 w-3.5', renderState.running && 'animate-spin')} />
+                  Render Ulang
+                </button>
+              )}
+            </div>
+          </div>
+
+          {!isAi && renderState.running && (
+            <div className="mt-3">
+              <ProgressBar value={renderPercent} />
+            </div>
+          )}
+
+          {isAi && (
+            <div className="mt-3 flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50/60 p-3 text-[11px] leading-relaxed text-sky-800">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>
+                Thumbnail semua kartu dinonaktifkan pada Mode AI agar tidak memperlambat browser. Klik kartu untuk memeriksa hasil AI satu
+                per satu di pratinjau. Saat ekspor batch, setiap kartu tetap diproses dengan AI secara otomatis.
+              </span>
+            </div>
+          )}
+
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {FILTERS.map((item) => {
+              const active = filter === item.key
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setFilter(item.key)}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition',
+                    active
+                      ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50',
+                  )}
+                >
+                  {item.label}
+                  <span className={cn('tabular-nums', active ? 'text-white/70' : 'text-slate-400')}>{filterCounts[item.key]}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="max-h-[880px] overflow-auto bg-slate-50/50 p-4">
+          {filtered.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-10 text-center text-xs text-slate-500">
+              Tidak ada kartu pada filter ini.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((student) => {
+                const active = student.id === previewStudentId
+                const thumb = thumbs[student.id]
+                const dotClass = STATUS_DOT[student.status] || 'bg-slate-400'
+                const statusLabel = STATUS_META[student.status]?.label || ''
+                return (
+                  <button
+                    key={student.id}
+                    type="button"
+                    onClick={() => onSelectPreview(student.id)}
+                    className={cn(
+                      'group overflow-hidden rounded-xl border bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md',
+                      active ? 'border-brand-600 ring-2 ring-brand-200' : 'border-slate-200 hover:border-slate-300',
+                    )}
+                    title={`${student.nama || '(Tanpa Nama)'} — ${statusLabel}`}
+                  >
+                    <div className="relative aspect-[1028/650] overflow-hidden bg-slate-100">
+                      {thumb ? (
+                        <img
+                          src={thumb}
+                          alt={`Pratinjau kartu ${student.nama || ''}`}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-slate-400">
+                          {isAi ? (
+                            <>
+                              <Sparkles className="h-5 w-5" />
+                              <span className="text-[10px] font-semibold">Klik untuk cek dengan AI</span>
+                            </>
+                          ) : (
+                            <>
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                              <span className="text-[10px] font-medium">Menunggu render…</span>
+                            </>
+                          )}
+                        </div>
+                      )}
+                      {active && (
+                        <span className="absolute right-1.5 top-1.5 rounded-md bg-brand-700 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow">
+                          Pratinjau
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 px-2.5 py-2">
+                      <span className={cn('h-2 w-2 shrink-0 rounded-full', dotClass)} title={statusLabel} />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[11px] font-bold uppercase tracking-tight text-slate-800">{student.nama || '(Tanpa Nama)'}</p>
+                        <p className="mt-0.5 truncate text-[10px] text-slate-500">
+                          {student.nim || '—'} · {student.prodi || '—'}
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

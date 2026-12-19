@@ -1,0 +1,330 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import {
+  AlertCircle,
+  CheckCircle2,
+  Sparkles,
+  X,
+  XCircle,
+} from 'lucide-react'
+import { STATUS_META } from '../lib/constants'
+import { clamp, cn, normalizeHexColor, round } from '../lib/utils'
+
+export function NumInput({
+  label,
+  value,
+  onChange,
+  min = -Infinity,
+  max = Infinity,
+  step = 0.1,
+  suffix,
+  precision = 2,
+  className,
+  inputClassName,
+  title,
+}) {
+  const format = (v) => String(Number(round(Number(v) || 0, precision)))
+  const [text, setText] = useState(() => format(value))
+  const [focused, setFocused] = useState(false)
+
+  useEffect(() => {
+    if (!focused) setText(format(value))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, focused, precision])
+
+  const handleChange = (event) => {
+    const raw = event.target.value
+    setText(raw)
+    const parsed = Number.parseFloat(String(raw).replace(',', '.'))
+    if (Number.isFinite(parsed) && parsed >= min && parsed <= max) {
+      onChange?.(round(parsed, 2))
+    }
+  }
+
+  const commit = () => {
+    setFocused(false)
+    const parsed = Number.parseFloat(String(text).replace(',', '.'))
+    let next = Number.isFinite(parsed) ? clamp(parsed, min, max) : Number(value) || 0
+    next = round(next, 2)
+    if (next !== value) onChange?.(next)
+    setText(format(next))
+  }
+
+  return (
+    <div className={className}>
+      {label && <span className="label">{label}</span>}
+      <div className="relative">
+        <input
+          type="number"
+          inputMode="decimal"
+          value={text}
+          min={Number.isFinite(min) ? min : undefined}
+          max={Number.isFinite(max) ? max : undefined}
+          step={step}
+          title={title}
+          aria-label={label || title || 'Nilai angka'}
+          onFocus={() => setFocused(true)}
+          onChange={handleChange}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') event.currentTarget.blur()
+          }}
+          className={cn(
+            'input px-2.5 py-1.5 text-sm tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+            suffix && 'pr-8',
+            inputClassName,
+          )}
+        />
+        {suffix && (
+          <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400">
+            {suffix}
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export function ColorInput({ label, value, onChange, presets, className, compact = false }) {
+  const safe = normalizeHexColor(value, '#000000')
+  const [text, setText] = useState(safe)
+  const [focused, setFocused] = useState(false)
+
+  useEffect(() => {
+    if (!focused) setText(safe)
+  }, [safe, focused])
+
+  const handleText = (raw) => {
+    setText(raw)
+    if (/^#?[0-9a-fA-F]{6}$/.test(raw.trim())) {
+      onChange?.(normalizeHexColor(raw, safe))
+    } else if (/^#?[0-9a-fA-F]{3}$/.test(raw.trim())) {
+      onChange?.(normalizeHexColor(raw, safe))
+    }
+  }
+
+  const commit = () => {
+    setFocused(false)
+    const normalized = normalizeHexColor(text, safe)
+    setText(normalized)
+    if (normalized !== safe) onChange?.(normalized)
+  }
+
+  return (
+    <div className={className}>
+      {label && <span className="label">{label}</span>}
+      <div className="flex items-center gap-2">
+        <label
+          className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-slate-200 shadow-sm ring-1 ring-inset ring-black/5 transition hover:scale-[1.03]"
+          style={{ backgroundColor: safe }}
+          title="Pilih warna"
+        >
+          <input
+            type="color"
+            value={safe}
+            onChange={(event) => onChange?.(event.target.value.toUpperCase())}
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            aria-label={label || 'Pilih warna'}
+          />
+        </label>
+        <input
+          type="text"
+          value={text}
+          spellCheck={false}
+          onFocus={() => setFocused(true)}
+          onChange={(event) => handleText(event.target.value)}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') event.currentTarget.blur()
+          }}
+          className={cn('input px-2.5 py-1.5 font-mono text-xs uppercase', compact ? 'w-[88px]' : 'w-28')}
+          aria-label={label ? `${label} (hex)` : 'Kode warna hex'}
+        />
+      </div>
+      {presets?.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {presets.map((preset) => {
+            const active = normalizeHexColor(preset.value) === safe
+            return (
+              <button
+                key={preset.value}
+                type="button"
+                title={preset.name}
+                onClick={() => onChange?.(normalizeHexColor(preset.value))}
+                className={cn(
+                  'h-6 w-6 rounded-full border-2 shadow-sm transition hover:scale-110',
+                  active ? 'border-brand-700 ring-2 ring-brand-200' : 'border-white ring-1 ring-slate-200',
+                )}
+                style={{ backgroundColor: preset.value }}
+              />
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function Toggle({ checked, onChange, label, description, disabled = false, className }) {
+  const id = useId()
+  const toggle = () => {
+    if (!disabled) onChange?.(!checked)
+  }
+  return (
+    <div className={cn('flex items-start gap-3', disabled ? 'cursor-not-allowed opacity-55' : '', className)}>
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={!label && !description ? 'Aktifkan opsi' : undefined}
+        disabled={disabled}
+        onClick={toggle}
+        className={cn(
+          'relative mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+          checked ? 'bg-[image:var(--gradient-brand)]' : 'bg-slate-300',
+        )}
+      >
+        <span
+          className={cn(
+            'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
+            checked ? 'translate-x-[18px]' : 'translate-x-0.5',
+          )}
+        />
+      </button>
+      {(label || description) && (
+        <label htmlFor={id} className={cn('min-w-0 select-none', disabled ? 'cursor-not-allowed' : 'cursor-pointer')}>
+          {label && <span className="block text-sm font-medium text-slate-800">{label}</span>}
+          {description && <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">{description}</span>}
+        </label>
+      )}
+    </div>
+  )
+}
+
+export function ProgressBar({ value = 0, className, barClassName }) {
+  const percent = clamp(Number(value) || 0, 0, 100)
+  return (
+    <div
+      role="progressbar"
+      aria-valuenow={Math.round(percent)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      className={cn('h-2 w-full overflow-hidden rounded-full bg-slate-200', className)}
+    >
+      <div
+        className={cn('h-full rounded-full bg-gradient-to-r from-brand-600 to-brand-500 transition-[width] duration-300 ease-out', barClassName)}
+        style={{ width: `${percent}%` }}
+      />
+    </div>
+  )
+}
+
+export function StatusBadge({ status, size = 'sm', short = false }) {
+  const meta = STATUS_META[status]
+  if (!meta) {
+    if (status === 'sample') {
+      return (
+        <span className="badge bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-200">
+          <Sparkles className="h-3 w-3" />
+          Contoh
+        </span>
+      )
+    }
+    return null
+  }
+  const colorClasses = {
+    emerald: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+    amber: 'bg-amber-50 text-amber-800 ring-amber-600/25',
+    rose: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+    sky: 'bg-sky-50 text-sky-700 ring-sky-600/20',
+  }[meta.color]
+  const Icon = status === 'exact' || status === 'manual' ? CheckCircle2 : status === 'review' ? AlertCircle : XCircle
+  return (
+    <span
+      className={cn(
+        'badge whitespace-nowrap ring-1 ring-inset',
+        colorClasses,
+        size === 'xs' ? 'px-1.5 py-0 text-[10px]' : 'px-2 py-0.5 text-[11px]',
+      )}
+    >
+      <Icon className={size === 'xs' ? 'h-3 w-3' : 'h-3.5 w-3.5'} aria-hidden="true" />
+      {short ? meta.short : meta.label}
+    </span>
+  )
+}
+
+export function Modal({ open, onClose, title, subtitle, icon, children, footer, maxWidth = 'max-w-2xl' }) {
+  useEffect(() => {
+    if (!open) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') onClose?.()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = previous
+    }
+  }, [open, onClose])
+
+  if (!open) return null
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div
+        className={cn(
+          'relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-xl bg-white shadow-pop ring-1 ring-black/5 sm:rounded-xl',
+          maxWidth,
+        )}
+      >
+        <div className="flex items-start gap-3 border-b border-slate-100 px-5 py-4">
+          {icon && <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-700">{icon}</div>}
+          <div className="min-w-0 flex-1">
+            <h2 className="text-base font-semibold tracking-tight text-slate-900">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{subtitle}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="comfort-target rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            aria-label="Tutup"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-auto overscroll-contain px-5 py-4">{children}</div>
+        {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-3">{footer}</div>}
+      </div>
+    </div>
+  )
+}
+
+export function Spinner({ className }) {
+  return (
+    <span
+      className={cn('inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent', className)}
+      aria-hidden="true"
+    />
+  )
+}
+
+export function EmptyHint({ icon, title, children }) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-6 py-10 text-center">
+      {icon && <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-slate-400 shadow-sm ring-1 ring-slate-200">{icon}</div>}
+      <p className="text-sm font-semibold text-slate-700">{title}</p>
+      {children && <div className="mt-1 max-w-md text-xs leading-relaxed text-slate-500">{children}</div>}
+    </div>
+  )
+}
+
+export function useIndeterminateCheckbox(checked, indeterminate) {
+  const ref = useRef(null)
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = Boolean(indeterminate) && !checked
+  }, [checked, indeterminate])
+  return ref
+}
+
+export { X }

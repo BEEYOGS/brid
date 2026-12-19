@@ -1,0 +1,359 @@
+﻿import { CARD, FONT_FAMILY, PX_PER_PT } from './constants.js'
+import { normalizeHexColor } from './utils.js'
+import { blobIsTiff, tiffBlobToCanvas } from './tiff.js'
+
+/**
+ * Memuat gambar dengan orientasi EXIF yang benar (foto kamera sering "landscape"
+ * di piksel, tetapi harus tampil portrait). `drawImage` pada <img> mengabaikan EXIF,
+ * sehingga kita decode lewat createImageBitmap(imageOrientation: 'from-image').
+ *
+ * TIFF (termasuk CMYK dari Photoshop) tidak didukung browser, jadi didekode
+ * sendiri lewat UTIF dan dikembalikan sebagai kanvas RGB.
+ */
+export async function loadImage(src) {
+  if (typeof fetch === 'function') {
+    try {
+      const response = await fetch(src)
+      const blob = await response.blob()
+      if (await blobIsTiff(blob)) return await tiffBlobToCanvas(blob)
+      if (typeof createImageBitmap === 'function') {
+        return await createImageBitmap(blob, { imageOrientation: 'from-image' })
+      }
+    } catch {
+      /* jatuh ke metode klasik */
+    }
+  }
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.decoding = 'async'
+    img.onload = () => resolve(img)
+    img.onerror = () => reject(new Error('Gambar gagal dimuat'))
+    img.src = src
+  })
+}
+
+export function roundRectPath(ctx, x, y, w, h, r) {
+  const radius = Math.max(0, Math.min(r, w / 2, h / 2))
+  ctx.beginPath()
+  ctx.moveTo(x + radius, y)
+  ctx.arcTo(x + w, y, x + w, y + h, radius)
+  ctx.arcTo(x + w, y + h, x, y + h, radius)
+  ctx.arcTo(x, y + h, x, y, radius)
+  ctx.arcTo(x, y, x + w, y, radius)
+  ctx.closePath()
+}
+
+function imageSize(img) {
+  return {
+    w: img?.naturalWidth || img?.videoWidth || img?.width || 0,
+    h: img?.naturalHeight || img?.videoHeight || img?.height || 0,
+  }
+}
+
+/** Menggambar gambar dengan mode object-fit: cover, dipotong dari tengah */
+export function drawCoverImage(ctx, img, x, y, w, h) {
+  const { w: iw, h: ih } = imageSize(img)
+  if (!iw || !ih) return
+  const scale = Math.max(w / iw, h / ih)
+  const sw = w / scale
+  const sh = h / scale
+  const sx = (iw - sw) / 2
+  const sy = (ih - sh) / 2
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h)
+}
+
+/**
+ * Mengukur subjek dari alpha cutout untuk komposisi "pas foto":
+ * - top/bottom: batas subjek
+ * - neck: perkiraan batas dagu/leher (untuk tinggi kepala)
+ * - headW: lebar kepala maksimum
+ * - cx: pusat kepala (median tengah baris)
+ */
+const subjectMetricsCache = new WeakMap()
+
+export function measureSubject(img) {
+  if (img && typeof img === 'object' && subjectMetricsCache.has(img)) return subjectMetricsCache.get(img)
+  const metrics = measureSubjectUncached(img)
+  if (img && typeof img === 'object') subjectMetricsCache.set(img, metrics)
+  return metrics
+}
+
+function measureSubjectUncached(img) {
+  const iw = img?.naturalWidth || img?.width || 0
+  const ih = img?.naturalHeight || img?.height || 0
+  if (!iw || !ih) return null
+  const canvas = document.createElement('canvas')
+  canvas.width = iw
+  canvas.height = ih
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  ctx.drawImage(img, 0, 0)
+  const data = ctx.getImageData(0, 0, iw, ih).data
+
+  const rowW = new Float32Array(ih)
+  const rowMin = new Int32Array(ih).fill(-1)
+  const rowMax = new Int32Array(ih).fill(-1)
+  for (let y = 0; y < ih; y += 1) {
+    let count = 0
+    let minX = -1
+    let maxX = -1
+    const rowOffset = y * iw * 4
+    for (let x = 0; x < iw; x += 1) {
+      if (data[rowOffset + x * 4 + 3] > 128) {
+        count += 1
+        if (minX < 0) minX = x
+        maxX = x
+      }
+    }
+    rowW[y] = count
+    rowMin[y] = minX
+    rowMax[y] = maxX
+  }
+
+  // haluskan profil lebar baris
+  const k = Math.max(3, (ih / 40) | 1)
+  const smooth = new Float32Array(ih)
+  const half = k >> 1
+  for (let y = 0; y < ih; y += 1) {
+    let sum = 0
+    let cnt = 0
+    for (let d = -half; d <= half; d += 1) {
+      const yy = y + d
+      if (yy < 0 || yy >= ih) continue
+      sum += rowW[yy]
+      cnt += 1
+    }
+    smooth[y] = sum / cnt
+  }
+
+  let top = -1
+  let bottom = -1
+  for (let y = 0; y < ih; y += 1) {
+    if (smooth[y] > 2) {
+      if (top < 0) top = y
+      bottom = y
+    }
+  }
+  if (top < 0 || bottom - top < 8) return null
+
+  const bodyH = bottom - top
+  let headMax = 0
+  for (let y = top; y <= bottom; y += 1) headMax = Math.max(headMax, smooth[y])
+  if (headMax < 3) return null
+  // Tidak ada latar yang terhapus (subjek = seluruh gambar) → jangan pakai logika pas foto
+  if (headMax > iw * 0.92 && bottom - top > ih * 0.9) return null
+
+  // Leher = minimum lokal pertama (di bawah 12% dan di atas 55% tinggi subjek)
+  const lo = top + Math.round(bodyH * 0.12)
+  const hi = top + Math.round(bodyH * 0.55)
+  let neck = -1
+  for (let y = lo + 2; y < hi - 2; y += 1) {
+    if (smooth[y] < headMax * 0.8 && smooth[y] <= smooth[y - 2] && smooth[y] <= smooth[y + 2]) {
+      neck = y
+      break
+    }
+  }
+  if (neck < 0) neck = top + Math.round(bodyH * 0.38)
+
+  let headW = 0
+  const centers = []
+  for (let y = top; y < neck; y += 1) {
+    headW = Math.max(headW, smooth[y])
+    if (rowMin[y] >= 0) centers.push((rowMin[y] + rowMax[y]) / 2)
+  }
+  centers.sort((a, b) => a - b)
+  const cx = centers.length ? centers[Math.floor(centers.length / 2)] : iw / 2
+  const headH = Math.max(neck - top, headW * 1.3)
+
+  return { top, bottom, neck, headW, headH, cx, width: iw, height: ih }
+}
+
+/**
+ * Menggambar cutout ke kotak foto dengan komposisi pas foto:
+ * tinggi kepala seragam antar foto, kepala di tengah, ada ruang di atas kepala.
+ * `cropY` (0..1) menggeser posisi vertikal (0 = kepala paling atas).
+ */
+export function drawCutoutCover(ctx, img, x, y, w, h, cropY = 0) {
+  const { w: iw, h: ih } = imageSize(img)
+  if (!iw || !ih) return
+  const metrics = measureSubject(img)
+  if (!metrics) {
+    // fallback: cover tengah
+    const scale = Math.max(w / iw, h / ih)
+    const sw = w / scale
+    const sh = h / scale
+    ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h)
+    return
+  }
+
+  const headFraction = 0.58 // tinggi kepala ± 58% tinggi kotak foto
+  const headroom = 0.05 + Math.min(1, Math.max(0, cropY)) * 0.25
+  const scale = (headFraction * h) / metrics.headH
+  const ox = x + w / 2 - metrics.cx * scale
+  const oy = y + headroom * h - metrics.top * scale
+  ctx.save()
+  ctx.translate(ox, oy)
+  ctx.scale(scale, scale)
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(img, 0, 0)
+  ctx.restore()
+}
+
+function drawPhotoPlaceholder(ctx, px, py, pw, ph) {
+  const gradient = ctx.createLinearGradient(px, py, px, py + ph)
+  gradient.addColorStop(0, '#EFF1F4')
+  gradient.addColorStop(1, '#D7DCE3')
+  ctx.fillStyle = gradient
+  ctx.fillRect(px, py, pw, ph)
+
+  ctx.fillStyle = '#A6AEBB'
+  const cx = px + pw / 2
+  const headR = pw * 0.21
+  ctx.beginPath()
+  ctx.arc(cx, py + ph * 0.38, headR, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.beginPath()
+  ctx.ellipse(cx, py + ph * 1.01, pw * 0.43, ph * 0.34, 0, Math.PI, Math.PI * 2)
+  ctx.closePath()
+  ctx.fill()
+}
+
+function drawPhotoBox(ctx, layout, cutout, photoCfg, W, H, scale) {
+  const { photo } = layout
+  const px = (photo.x / 100) * W
+  const py = (photo.y / 100) * H
+  const pw = (photo.w / 100) * W
+  const ph = (photo.h / 100) * H
+  if (pw <= 0 || ph <= 0) return
+
+  const radius = Math.max(0, photo.radius * scale)
+  ctx.save()
+  roundRectPath(ctx, px, py, pw, ph, radius)
+  ctx.clip()
+
+  ctx.fillStyle = normalizeHexColor(photoCfg?.bgColor, '#9E2226')
+  ctx.fillRect(px, py, pw, ph)
+
+  if (cutout) {
+    drawCutoutCover(ctx, cutout, px, py, pw, ph, photoCfg?.cropY ?? 0)
+  } else {
+    drawPhotoPlaceholder(ctx, px, py, pw, ph)
+  }
+
+  // Bingkai digambar di dalam kotak foto agar tidak menutupi area sekitar
+  const bw = Math.max(0, photo.borderWidth * scale)
+  if (bw > 0) {
+    const insetPath = Math.max(0, radius - bw / 2)
+    ctx.lineWidth = bw
+    ctx.strokeStyle = normalizeHexColor(photo.borderColor, '#2B2B2B')
+    ctx.lineJoin = 'round'
+    roundRectPath(ctx, px + bw / 2, py + bw / 2, Math.max(0, pw - bw), Math.max(0, ph - bw), insetPath)
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
+function drawTextFields(ctx, layout, student, W, H, scale) {  const { text, fields } = layout
+  const baseSize = Math.max(1, text.sizePt * PX_PER_PT * scale)
+  const maxWidthPx = Math.max(10, (text.maxWidth / 100) * W)
+  const color = normalizeHexColor(text.color, '#333333')
+
+  const entries = [
+    ['nama', student?.nama],
+    ['prodi', student?.prodi],
+    ['nim', student?.nim],
+  ]
+
+  for (const [key, rawValue] of entries) {
+    let value = String(rawValue ?? '').trim()
+    if (!value) continue
+    if (text.uppercase) value = value.toUpperCase()
+
+    let size = baseSize
+    ctx.font = `700 ${size}px ${FONT_FAMILY}`
+    let width = ctx.measureText(value).width
+
+    if (text.autoShrink) {
+      const minSize = baseSize * 0.45
+      while (width > maxWidthPx && size > minSize) {
+        size = Math.max(minSize, size - Math.max(0.35 * scale, baseSize * 0.02))
+        ctx.font = `700 ${size}px ${FONT_FAMILY}`
+        width = ctx.measureText(value).width
+      }
+    }
+
+    const x = (fields[key].x / 100) * W
+    const y = (fields[key].y / 100) * H
+
+    ctx.save()
+    ctx.fillStyle = color
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.font = `700 ${size}px ${FONT_FAMILY}`
+    if (width > maxWidthPx + 0.5) {
+      // Klip agar teks tidak pernah menabrak garis diagonal di sisi kanan template
+      ctx.beginPath()
+      ctx.rect(x, y - size * 0.8, maxWidthPx, size * 1.6)
+      ctx.clip()
+    }
+    ctx.fillText(value, x, y)
+    ctx.restore()
+  }
+}
+
+/**
+ * Render kartu sisi depan ke canvas (default 1028 × 650 px = 300 PPI).
+ */
+export function renderCard(canvas, { templateImg, cutout, student, layout, photoCfg, scale = 1 }) {
+  const W = Math.round(CARD.width * scale)
+  const H = Math.round(CARD.height * scale)
+  if (canvas.width !== W) canvas.width = W
+  if (canvas.height !== H) canvas.height = H
+  const ctx = canvas.getContext('2d', { alpha: false })
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.clearRect(0, 0, W, H)
+
+  if (templateImg) {
+    ctx.fillStyle = '#FFFFFF'
+    ctx.fillRect(0, 0, W, H)
+    drawCoverImage(ctx, templateImg, 0, 0, W, H)
+  } else {
+    ctx.fillStyle = '#E2E8F0'
+    ctx.fillRect(0, 0, W, H)
+  }
+
+  drawPhotoBox(ctx, layout, cutout, photoCfg, W, H, scale)
+  drawTextFields(ctx, layout, student, W, H, scale)
+}
+
+/** Render sisi belakang (desain statis blkng.jpg) */
+export function renderBack(canvas, backImg, scale = 1) {
+  const W = Math.round(CARD.width * scale)
+  const H = Math.round(CARD.height * scale)
+  if (canvas.width !== W) canvas.width = W
+  if (canvas.height !== H) canvas.height = H
+  const ctx = canvas.getContext('2d', { alpha: false })
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  if (backImg) {
+    ctx.fillStyle = '#FFFFFF'
+    ctx.fillRect(0, 0, W, H)
+    drawCoverImage(ctx, backImg, 0, 0, W, H)
+  } else {
+    ctx.fillStyle = '#0F172A'
+    ctx.fillRect(0, 0, W, H)
+    ctx.fillStyle = '#94A3B8'
+    ctx.font = `600 ${18 * scale}px ${FONT_FAMILY}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('Sisi belakang belum dimuat', W / 2, H / 2)
+  }
+}
+
+/** Render kartu ke canvas baru pada skala tertentu */
+export function renderToNewCanvas(options, scale = 1) {
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(CARD.width * scale)
+  canvas.height = Math.round(CARD.height * scale)
+  renderCard(canvas, { ...options, scale })
+  return canvas
+}
