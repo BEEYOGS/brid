@@ -33,7 +33,7 @@ test('detectMapping: mengenali alias kolom umum (case & spasi bebas)', () => {
   assert.deepEqual(detectMapping([]), { name: '', nim: '', prodi: '', jk: '' })
 })
 
-test('parseWorkbook + buildStudents: header, baris kosong, dan baris header berulang', () => {
+test('parseWorkbook + buildStudents: header, baris kosong, dan baris header berulang', async () => {
   const buffer = workbookBuffer([
     ['DATA MAHASISWA ANGKATAN 2026'],
     [],
@@ -45,7 +45,7 @@ test('parseWorkbook + buildStudents: header, baris kosong, dan baris header beru
     ['3', 'Budi Santoso', '', ' 2600206003 ', 'S1 Sistem Informasi'],
   ])
 
-  const parsed = parseWorkbook(buffer, 'data.xlsx')
+  const parsed = await parseWorkbook(buffer, 'data.xlsx')
   assert.equal(parsed.fileName, 'data.xlsx')
   assert.equal(parsed.sheets.length, 1)
   const sheet = parsed.sheets[0]
@@ -71,7 +71,7 @@ test('parseWorkbook + buildStudents: header, baris kosong, dan baris header beru
   assert.ok(students.every((s) => /^row-\d+$/.test(s.id)))
 })
 
-test('parseWorkbook: judul bagian "CETAK ULANG" menjadi grup untuk baris berikutnya', () => {
+test('parseWorkbook: judul bagian "CETAK ULANG" menjadi grup untuk baris berikutnya', async () => {
   const buffer = workbookBuffer([
     ['NO', 'NAMA', 'NIM', 'PRODI'],
     [1, 'Cherin Atira', '2600206001', 'S1 Sistem Informasi'],
@@ -80,7 +80,7 @@ test('parseWorkbook: judul bagian "CETAK ULANG" menjadi grup untuk baris berikut
     [3, 'Budi Santoso', '2600206003', 'S1 Sistem Informasi'],
   ])
 
-  const parsed = parseWorkbook(buffer, 'data.xlsx')
+  const parsed = await parseWorkbook(buffer, 'data.xlsx')
   const sheet = parsed.sheets[0]
   assert.deepEqual(sheet.groups, ['CETAK ULANG KTM (KARNA HILANG)'])
   const mapping = detectMapping(sheet.headers)
@@ -99,12 +99,12 @@ test('parseWorkbook: judul bagian "CETAK ULANG" menjadi grup untuk baris berikut
   })
 })
 
-test('buildStudents: pemetaan manual menentukan sumber kolom', () => {
+test('buildStudents: pemetaan manual menentukan sumber kolom', async () => {
   const buffer = workbookBuffer([
     ['No', 'Peserta', 'Kode', 'Konsentrasi'],
     [1, 'Cherin Atira', 2600206001, 'Sistem Informasi'],
   ])
-  const parsed = parseWorkbook(buffer, 'manual.xlsx')
+  const parsed = await parseWorkbook(buffer, 'manual.xlsx')
   const sheet = parsed.sheets[0]
   assert.deepEqual(detectMapping(sheet.headers), { name: '', nim: '', prodi: '', jk: '' })
 
@@ -122,7 +122,7 @@ test('buildStudents: pemetaan manual menentukan sumber kolom', () => {
   assert.equal(buildStudents(sheet, { name: '', nim: 'Kode', prodi: 'Konsentrasi' }).length, 0)
 
   // Kolom "Mahasiswa" & "Nomor Induk" tetap terdeteksi otomatis lewat alias
-  const auto = parseWorkbook(
+  const auto = await parseWorkbook(
     workbookBuffer([
       ['No', 'Mahasiswa', 'Nomor Induk', 'Konsentrasi'],
       [1, 'A', '1', 'S1 SI'],
@@ -148,19 +148,19 @@ test('normalizeProdi: kode jenjang dihapus, nama prodi dipertahankan', () => {
   assert.equal(normalizeProdi(null), '')
 })
 
-test('parseWorkbook: beberapa sheet dipertahankan', () => {
+test('parseWorkbook: beberapa sheet dipertahankan', async () => {
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['NAMA', 'NIM', 'PRODI'], ['A', '1', 'P']]), 'S1')
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['NAMA', 'NIM', 'PRODI'], ['B', '2', 'Q']]), 'S2')
   const buffer = XLSX.write(wb, { type: 'array', bookType: 'xlsx' })
-  const parsed = parseWorkbook(buffer, 'dua.xlsx')
+  const parsed = await parseWorkbook(buffer, 'dua.xlsx')
   assert.deepEqual(parsed.sheetNames, ['S1', 'S2'])
   assert.equal(parsed.sheets[1].rows[0].NAMA, 'B')
 })
 
-test('parseWorkbook: sheet kosong tidak melempar error', () => {
+test('parseWorkbook: sheet kosong tidak melempar error', async () => {
   const buffer = workbookBuffer([[], []])
-  const parsed = parseWorkbook(buffer, 'kosong.xlsx')
+  const parsed = await parseWorkbook(buffer, 'kosong.xlsx')
   assert.equal(parsed.sheets[0].rows.length, 0)
   assert.equal(parsed.sheets[0].headers.length, 0)
   assert.equal(buildStudents(parsed.sheets[0], { name: 'NAMA' }).length, 0)

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   CheckCircle2,
@@ -33,6 +33,70 @@ const FILTERS = [
   { key: 'missing', label: 'Tanpa Foto' },
 ]
 
+/** Beri kesempatan browser memproses input/paint sebelum tugas berat berikutnya. */
+const yieldToUi = () =>
+  globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0))
+
+/**
+ * Satu kartu pratinjau. Di-memo agar saat thumbnail baru masuk (setiap 6 kartu)
+ * hanya kartu yang berubah yang di-render ulang, bukan seluruh grid 153 kartu.
+ */
+const VerifyCard = memo(function VerifyCard({ student, thumb, active, isAi, onSelect }) {
+  const dotClass = STATUS_DOT[student.status] || 'bg-slate-400'
+  const statusLabel = STATUS_META[student.status]?.label || ''
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(student.id)}
+      className={cn(
+        'group cv-card overflow-hidden rounded-xl border bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md',
+        active ? 'border-brand-600 ring-2 ring-brand-200' : 'border-slate-200 hover:border-slate-300',
+      )}
+      title={`${student.nama || '(Tanpa Nama)'} — ${statusLabel}`}
+    >
+      <div className="relative aspect-[1028/650] overflow-hidden bg-slate-100">
+        {thumb ? (
+          <img
+            src={thumb}
+            alt={`Pratinjau kartu ${student.nama || ''}`}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-slate-400">
+            {isAi ? (
+              <>
+                <Sparkles className="h-5 w-5" aria-hidden="true" />
+                <span className="text-[10px] font-semibold">Klik untuk cek dengan AI</span>
+              </>
+            ) : (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span className="text-[10px] font-medium">Menunggu render…</span>
+              </>
+            )}
+          </div>
+        )}
+        {active && (
+          <span className="absolute right-1.5 top-1.5 rounded-md bg-brand-700 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow">
+            Pratinjau
+          </span>
+        )}
+      </div>
+      <div className="flex items-center gap-2 px-2.5 py-2">
+        <span className={cn('h-2 w-2 shrink-0 rounded-full', dotClass)} title={statusLabel} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[11px] font-bold uppercase tracking-tight text-slate-800">{student.nama || '(Tanpa Nama)'}</p>
+          <p className="mt-0.5 truncate text-[10px] text-slate-500">
+            {student.nim || '—'} · {student.prodi || '—'}
+          </p>
+        </div>
+      </div>
+    </button>
+  )
+})
+
 export default function VerifyStep({
   students,
   frontImg,
@@ -49,10 +113,16 @@ export default function VerifyStep({
   const [renderState, setRenderState] = useState({ running: false, done: 0, total: students.length, error: null })
   const [filter, setFilter] = useState('all')
   const [reloadNonce, setReloadNonce] = useState(0)
+  // Grid berisi 153 kartu: tampilkan bertahap agar mount awal tidak membekukan UI.
+  const [visibleCount, setVisibleCount] = useState(24)
   const thumbsRef = useRef({})
 
   const stats = useMemo(() => countStatuses(students), [students])
   const isAi = photoCfg.mode === 'ai'
+
+  useEffect(() => {
+    setVisibleCount(24)
+  }, [filter, students])
 
   useEffect(() => {
     let cancelled = false
@@ -116,9 +186,9 @@ export default function VerifyStep({
         if (unsaved >= 6 || i === total - 1) {
           unsaved = 0
           setThumbs({ ...thumbsRef.current })
+          setRenderState({ running: true, done: i + 1, total, error: null })
         }
-        setRenderState({ running: true, done: i + 1, total, error: null })
-        if (i % 2 === 1) await new Promise((resolve) => setTimeout(resolve, 0))
+        await yieldToUi()
       }
       if (!cancelled) {
         setThumbs({ ...thumbsRef.current })
@@ -437,71 +507,42 @@ export default function VerifyStep({
           </div>
         </div>
 
-        <div className="max-h-[880px] overflow-auto bg-slate-50/50 p-4">
+        <div
+          className="max-h-[880px] overflow-auto bg-slate-50/50 p-4"
+          onScroll={(event) => {
+            const el = event.currentTarget
+            if (el.scrollTop + el.clientHeight >= el.scrollHeight - 400) {
+              setVisibleCount((count) => Math.min(filtered.length, count + 24))
+            }
+          }}
+        >
           {filtered.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-10 text-center text-xs text-slate-500">
               Tidak ada kartu pada filter ini.
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((student) => {
-                const active = student.id === previewStudentId
-                const thumb = thumbs[student.id]
-                const dotClass = STATUS_DOT[student.status] || 'bg-slate-400'
-                const statusLabel = STATUS_META[student.status]?.label || ''
-                return (
-                  <button
-                    key={student.id}
-                    type="button"
-                    onClick={() => onSelectPreview(student.id)}
-                    className={cn(
-                      'group overflow-hidden rounded-xl border bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md',
-                      active ? 'border-brand-600 ring-2 ring-brand-200' : 'border-slate-200 hover:border-slate-300',
-                    )}
-                    title={`${student.nama || '(Tanpa Nama)'} — ${statusLabel}`}
-                  >
-                    <div className="relative aspect-[1028/650] overflow-hidden bg-slate-100">
-                      {thumb ? (
-                        <img
-                          src={thumb}
-                          alt={`Pratinjau kartu ${student.nama || ''}`}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-slate-400">
-                          {isAi ? (
-                            <>
-                              <Sparkles className="h-5 w-5" />
-                              <span className="text-[10px] font-semibold">Klik untuk cek dengan AI</span>
-                            </>
-                          ) : (
-                            <>
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                              <span className="text-[10px] font-medium">Menunggu render…</span>
-                            </>
-                          )}
-                        </div>
-                      )}
-                      {active && (
-                        <span className="absolute right-1.5 top-1.5 rounded-md bg-brand-700 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow">
-                          Pratinjau
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 px-2.5 py-2">
-                      <span className={cn('h-2 w-2 shrink-0 rounded-full', dotClass)} title={statusLabel} />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[11px] font-bold uppercase tracking-tight text-slate-800">{student.nama || '(Tanpa Nama)'}</p>
-                        <p className="mt-0.5 truncate text-[10px] text-slate-500">
-                          {student.nim || '—'} · {student.prodi || '—'}
-                        </p>
-                      </div>
-                    </div>
-                  </button>
-                )
-              })}
+              {filtered.slice(0, visibleCount).map((student) => (
+                <VerifyCard
+                  key={student.id}
+                  student={student}
+                  thumb={thumbs[student.id]}
+                  active={student.id === previewStudentId}
+                  isAi={isAi}
+                  onSelect={onSelectPreview}
+                />
+              ))}
+            </div>
+          )}
+          {visibleCount < filtered.length && (
+            <div className="mt-3 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((count) => Math.min(filtered.length, count + 24))}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+              >
+                Muat lebih banyak ({filtered.length - visibleCount} lagi)
+              </button>
             </div>
           )}
         </div>

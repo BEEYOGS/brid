@@ -80,6 +80,7 @@ Seluruh pembacaan Excel, pencocokan foto, penghapusan latar, dan pembuatan PDF/P
 - **Mode lokal otomatis**: saat `npm run dev`, server membaca folder foto di root proyek (`data foto` / `data mahasiswa`, bila ada) lewat endpoint dev `/__local-photos.json`, jadi foto langsung termuat tanpa memilih folder. Di build produksi tetap pilih folder manual.
 - **Tema**: terang/gelap dengan tombol di kanan atas (default gelap, tersimpan di `localStorage`), `color-scheme` mengikuti tema.
 - **Font**: Geist & Geist Mono dibundel lokal lewat `@fontsource-variable` (tidak butuh koneksi internet).
+- **Performa**: pencarian tabel memakai input *uncontrolled* + debounce 180 ms (mengetik tidak me-render ulang 153 baris), grid verifikasi di-render bertahap 24 kartu dengan `React.memo`, dan library `xlsx` dimuat dinamis saat file Excel dibaca sehingga bundle awal lebih ringan (~536 kB vs ~870 kB).
 - **Komponen Nyx UI**: `PopText` (judul) dan `ShuffleLoader` (indikator proses) di `src/components/nyx/`, diadaptasi dari registry [nyxui.com](https://nyxui.com) ke JavaScript + dukungan `prefers-reduced-motion`.
 - **Folder foto**: dibaca rekursif (termasuk subfolder), ID foto memakai path relatif agar nama kembar tidak bertabrakan, dan format yang tidak bisa didekode browser (HEIC/HEIF) dilewati.
 - **CMYK & TIFF**: JPEG CMYK otomatis dikonversi browser ke RGB saat dimuat (profil ICC tetap dihormati). TIFF — termasuk CMYK/YCCK dari Photoshop — didekode dengan UTIF lalu digambar ke kanvas RGB, jadi tetap bisa dipakai untuk kartu maupun thumbnail.

@@ -148,6 +148,31 @@ html.dark {
   ::-webkit-scrollbar-thumb:hover {
     @apply bg-slate-400 bg-clip-padding;
   }
+  /* Firefox: samakan scrollbar tipis dengan versi WebKit di atas. */
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #d4d4d8 transparent;
+  }
+  html.dark {
+    scrollbar-color: #3a3a41 transparent;
+  }
+  /* Color picker native: buang bingkai bawaan swatch WebKit/Blink & Firefox. */
+  input[type='color'] {
+    -webkit-appearance: none;
+    appearance: none;
+    padding: 2px;
+  }
+  input[type='color']::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  input[type='color']::-webkit-color-swatch {
+    border: none;
+    border-radius: 4px;
+  }
+  input[type='color']::-moz-color-swatch {
+    border: none;
+    border-radius: 4px;
+  }
 }
 
 @layer components {
@@ -227,6 +252,11 @@ html.dark {
   .animate-gradient-text {
     background-size: 200% 200%;
     animation: gradient-shift 5s ease infinite;
+  }
+  /* Lewati layout/paint kartu yang tidak terlihat (grid verifikasi 153 kartu). */
+  .cv-card {
+    content-visibility: auto;
+    contain-intrinsic-size: 320px 240px;
   }
 }
 

@@ -87,6 +87,16 @@ export default function DataStep({
 
   const excelInputRef = useRef(null)
   const folderInputRef = useRef(null)
+  const searchInputRef = useRef(null)
+  const searchTimerRef = useRef(null)
+
+  // Input pencarian dibuat "uncontrolled" + debounce: mengetik tidak
+  // me-render ulang 153 baris tabel pada setiap ketikan.
+  const handleSearchInput = (value) => {
+    clearTimeout(searchTimerRef.current)
+    searchTimerRef.current = setTimeout(() => setSearch(value), 180)
+  }
+  useEffect(() => () => clearTimeout(searchTimerRef.current), [])
 
   const sheet = excel?.sheets?.[sheetIndex] || null
   const mappingComplete = Boolean(mapping.name && mapping.nim && mapping.prodi)
@@ -632,9 +642,10 @@ export default function DataStep({
                 <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
+                    ref={searchInputRef}
                     type="text"
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
+                    defaultValue={search}
+                    onChange={(event) => handleSearchInput(event.target.value)}
                     placeholder="Cari nama, NIM, atau prodi…"
                     aria-label="Cari mahasiswa"
                     className="input py-1.5 pl-9 text-xs"
@@ -643,9 +654,8 @@ export default function DataStep({
                 <select
                   value={prodiFilter}
                   onChange={(event) => setProdiFilter(event.target.value)}
-                  aria-label="Filter program studi"
-                  className="input w-auto max-w-[220px] py-1.5 text-xs"
                   aria-label="Filter prodi"
+                  className="input w-auto max-w-[220px] py-1.5 text-xs"
                 >
                   <option value="all">Semua Prodi</option>
                   {prodiOptions.map((prodi) => (
@@ -757,6 +767,7 @@ export default function DataStep({
                             <button
                               type="button"
                               onClick={() => {
+                                if (searchInputRef.current) searchInputRef.current.value = ''
                                 setSearch('')
                                 setProdiFilter('all')
                                 setStatusFilter('all')

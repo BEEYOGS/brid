@@ -1,5 +1,3 @@
-import * as XLSX from 'xlsx'
-
 const cleanCell = (value) =>
   String(value ?? '')
     .replace(/\u00a0/g, ' ')
@@ -49,7 +47,7 @@ export function detectMapping(headers = []) {
   return result
 }
 
-function parseSheet(ws, name) {
+function parseSheet(XLSX, ws, name) {
   const matrix = XLSX.utils.sheet_to_json(ws, {
     header: 1,
     raw: false,
@@ -121,13 +119,15 @@ function parseSheet(ws, name) {
 
 /**
  * Membaca file Excel/CSV (ArrayBuffer) menjadi kumpulan sheet yang sudah dinormalisasi.
+ * Library xlsx dimuat dinamis agar bundle awal tetap ringan.
  */
-export function parseWorkbook(buffer, fallbackName = 'Data') {
+export async function parseWorkbook(buffer, fallbackName = 'Data') {
+  const XLSX = await import('xlsx')
   const workbook = XLSX.read(buffer, { type: 'array', cellDates: false, dense: false })
   const sheetNames = workbook.SheetNames || []
-  const sheets = sheetNames.map((name) => parseSheet(workbook.Sheets[name], name))
+  const sheets = sheetNames.map((name) => parseSheet(XLSX, workbook.Sheets[name], name))
   if (!sheets.length) {
-    return { fileName: fallbackName, sheetNames: ['Sheet1'], sheets: [parseSheet({}, 'Sheet1')] }
+    return { fileName: fallbackName, sheetNames: ['Sheet1'], sheets: [parseSheet(XLSX, {}, 'Sheet1')] }
   }
   return { fileName: fallbackName, sheetNames, sheets }
 }

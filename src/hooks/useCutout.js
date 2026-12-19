@@ -17,23 +17,27 @@ export function useCutout(photo, photoCfg) {
       return undefined
     }
     setState({ cutout: null, loading: true, error: null, progress: null })
-    getCutout(photo, photoCfg, {
-      maxDim: 1280,
-      cache: true,
-      onProgress: (progress) => {
-        if (!cancelled) setState((prev) => ({ ...prev, progress }))
-      },
-    })
-      .then((cutout) => {
-        if (!cancelled) setState({ cutout, loading: false, error: null, progress: null })
+    // Debounce: geser slider toleransi / crop tidak memicu pemrosesan tiap tick.
+    const timer = setTimeout(() => {
+      getCutout(photo, photoCfg, {
+        maxDim: 768,
+        cache: true,
+        onProgress: (progress) => {
+          if (!cancelled) setState((prev) => ({ ...prev, progress }))
+        },
       })
-      .catch((error) => {
-        if (!cancelled) {
-          setState({ cutout: null, loading: false, error: error?.message || String(error), progress: null })
-        }
-      })
+        .then((cutout) => {
+          if (!cancelled) setState({ cutout, loading: false, error: null, progress: null })
+        })
+        .catch((error) => {
+          if (!cancelled) {
+            setState({ cutout: null, loading: false, error: error?.message || String(error), progress: null })
+          }
+        })
+    }, 120)
     return () => {
       cancelled = true
+      clearTimeout(timer)
     }
   }, [photo?.id, photo?.url, photo?.lastModified, photoCfg.mode, photoCfg.tolerance, nonce])
 

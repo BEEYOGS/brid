@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
   Sparkles,
   X,
@@ -109,23 +110,26 @@ export function ColorInput({ label, value, onChange, presets, className, compact
     if (normalized !== safe) onChange?.(normalized)
   }
 
+  const isLight = (hex) => {
+    const h = normalizeHexColor(hex, '#000000').slice(1)
+    const r = parseInt(h.slice(0, 2), 16)
+    const g = parseInt(h.slice(2, 4), 16)
+    const b = parseInt(h.slice(4, 6), 16)
+    return (r * 299 + g * 587 + b * 114) / 1000 > 160
+  }
+
   return (
     <div className={className}>
       {label && <span className="label">{label}</span>}
       <div className="flex items-center gap-2">
-        <label
-          className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-slate-200 shadow-sm ring-1 ring-inset ring-black/5 transition hover:scale-[1.03]"
-          style={{ backgroundColor: safe }}
+        <input
+          type="color"
+          value={safe}
+          onChange={(event) => onChange?.(event.target.value.toUpperCase())}
+          className="h-9 w-9 shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white shadow-sm ring-1 ring-inset ring-black/5 transition hover:scale-[1.03]"
+          aria-label={label ? `${label}: pilih warna` : 'Pilih warna'}
           title="Pilih warna"
-        >
-          <input
-            type="color"
-            value={safe}
-            onChange={(event) => onChange?.(event.target.value.toUpperCase())}
-            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-            aria-label={label || 'Pilih warna'}
-          />
-        </label>
+        />
         <input
           type="text"
           value={text}
@@ -136,12 +140,12 @@ export function ColorInput({ label, value, onChange, presets, className, compact
           onKeyDown={(event) => {
             if (event.key === 'Enter') event.currentTarget.blur()
           }}
-          className={cn('input px-2.5 py-1.5 font-mono text-xs uppercase', compact ? 'w-[88px]' : 'w-28')}
+          className={cn('input px-2.5 py-1.5 font-mono text-xs uppercase', compact ? 'w-[96px]' : 'w-28')}
           aria-label={label ? `${label} (hex)` : 'Kode warna hex'}
         />
       </div>
       {presets?.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Pilihan warna cepat">
           {presets.map((preset) => {
             const active = normalizeHexColor(preset.value) === safe
             return (
@@ -149,13 +153,23 @@ export function ColorInput({ label, value, onChange, presets, className, compact
                 key={preset.value}
                 type="button"
                 title={preset.name}
+                aria-label={preset.name || preset.value}
+                aria-pressed={active}
                 onClick={() => onChange?.(normalizeHexColor(preset.value))}
                 className={cn(
-                  'h-6 w-6 rounded-full border-2 shadow-sm transition hover:scale-110',
-                  active ? 'border-brand-700 ring-2 ring-brand-200' : 'border-white ring-1 ring-slate-200',
+                  'inline-flex h-7 w-7 items-center justify-center rounded-md border shadow-sm transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+                  active ? 'border-transparent ring-2 ring-brand-500 ring-offset-2 ring-offset-white' : 'border-slate-200',
                 )}
                 style={{ backgroundColor: preset.value }}
-              />
+              >
+                {active && (
+                  <Check
+                    className="h-3.5 w-3.5"
+                    style={{ color: isLight(preset.value) ? '#18181b' : '#ffffff' }}
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
             )
           })}
         </div>

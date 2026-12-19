@@ -430,7 +430,7 @@ export default function App() {
       }
       try {
         const buffer = await file.arrayBuffer()
-        const parsed = parseWorkbook(buffer, file.name)
+        const parsed = await parseWorkbook(buffer, file.name)
         const result = applyWorkbook(parsed)
         if (!isMappingComplete(result.mapping)) {
           notify(
@@ -454,7 +454,7 @@ export default function App() {
       const response = await fetch(assetUrl('sample/data-mahasiswa.xlsx'))
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const buffer = await response.arrayBuffer()
-      const parsed = parseWorkbook(buffer, 'data-mahasiswa.xlsx (contoh)')
+      const parsed = await parseWorkbook(buffer, 'data-mahasiswa.xlsx (contoh)')
       const result = applyWorkbook(parsed)
       notify(`${formatNumber(result.count)} mahasiswa dimuat dari data contoh.`, 'success')
     } catch (error) {
