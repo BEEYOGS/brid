@@ -92,9 +92,9 @@ html.dark {
   --gradient-cool: linear-gradient(100deg, #ff5a1f 0%, #c2410c 100%);
   --gradient-warm: linear-gradient(100deg, #ff8a4c 0%, #ff5a1f 100%);
   --gradient-mesh:
-    radial-gradient(48% 42% at 0% 0%, rgba(255, 90, 31, 0.13) 0%, transparent 60%),
+    radial-gradient(48% 42% at 0% 0%, rgba(255, 90, 31, 0.16) 0%, transparent 60%),
+    radial-gradient(46% 38% at 100% 0%, rgba(96, 165, 250, 0.07) 0%, transparent 58%),
     radial-gradient(58% 62% at 8% 6%, rgba(228, 228, 231, 0.05) 0%, transparent 62%),
-    radial-gradient(52% 56% at 96% 0%, rgba(161, 161, 170, 0.04) 0%, transparent 60%),
     radial-gradient(60% 60% at 82% 96%, rgba(244, 244, 245, 0.03) 0%, transparent 62%);
 
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.6), 0 24px 48px -36px rgba(0, 0, 0, 0.9);
@@ -237,14 +237,14 @@ html.dark {
   }
   .btn-primary {
     @apply btn font-semibold;
-    background-color: var(--accent);
+    background-image: var(--gradient-brand);
     color: var(--on-accent);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.18),
       var(--shadow-brand);
   }
   .btn-primary:hover {
-    background-color: var(--accent-hover);
+    background-image: var(--gradient-warm);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.18),
       var(--shadow-brand-soft);
@@ -493,6 +493,9 @@ html.dark {
 .dark .bg-white\/85 {
   background-color: rgba(8, 8, 10, 0.85);
 }
+.dark .bg-white\/90 {
+  background-color: rgba(16, 16, 18, 0.9);
+}
 .dark .bg-white\/60 {
   background-color: rgba(16, 16, 18, 0.6);
 }
@@ -722,11 +725,11 @@ html.dark {
   --tw-ring-color: rgba(255, 90, 31, 0.28);
 }
 .dark .btn-primary {
-  background-color: var(--accent);
+  background-image: var(--gradient-brand);
   color: var(--on-accent);
 }
 .dark .btn-primary:hover {
-  background-color: var(--accent-hover);
+  background-image: var(--gradient-warm);
 }
 .dark .btn-secondary {
   background-color: rgba(255, 255, 255, 0.04);

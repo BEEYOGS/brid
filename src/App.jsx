@@ -17,7 +17,6 @@ import {
 import TopBar from './components/TopBar'
 import ActionDock from './components/ActionDock'
 import CommandPalette from './components/CommandPalette'
-import { PopText } from './components/nyx/PopText'
 import { GrainyBackground } from './components/nyx/GrainyBackground'
 import { BlurFade } from './components/magic/BlurFade'
 import PreviewPanel from './components/PreviewPanel'
@@ -657,27 +656,33 @@ export default function App() {
       <main id="konten" className="shell scroll-mt-24 pb-32 pt-8 lg:pt-10">
         <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
           <section className="min-w-0 space-y-6">
-            <div className="border-b border-slate-200/80 pb-8">
+            <div className="pb-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div className="min-w-0">
                   <p className="label-caps flex items-center gap-2">
                     <span className="h-1.5 w-1.5 rounded-full bg-brand-500" aria-hidden="true" />
                     <span>
-                      Langkah {stepMeta.id} / {STEPS.length}
+                      Langkah{' '}
+                      <span className="bg-[image:var(--gradient-brand)] bg-clip-text text-transparent">{stepMeta.id}</span> /{' '}
+                      {STEPS.length}
                     </span>
                   </p>
                   <div className="relative mt-3 inline-block">
-                    <PopText
+                    <h2
                       key={stepMeta.id}
-                      as="h2"
-                      text={stepMeta.title}
-                      hoverColor="var(--accent)"
                       className="animate-rise max-w-[18ch] text-[clamp(2.25rem,1rem+5vw,5rem)] font-semibold leading-[0.92] tracking-[-0.06em] text-slate-900"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="absolute -bottom-2.5 left-0 h-[5px] w-20 rounded-full bg-[image:var(--gradient-brand)]"
-                    />
+                    >
+                      {(() => {
+                        const words = stepMeta.title.split(' ')
+                        const last = words.pop()
+                        return (
+                          <>
+                            {words.join(' ')}{' '}
+                            <span className="bg-[image:var(--gradient-brand)] bg-clip-text text-transparent">{last}</span>
+                          </>
+                        )
+                      })()}
+                    </h2>
                   </div>
                   <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-500">{stepMeta.description}</p>
                 </div>

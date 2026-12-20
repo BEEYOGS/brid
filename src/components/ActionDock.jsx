@@ -45,13 +45,17 @@ export default function ActionDock({
                 aria-current={active ? 'step' : undefined}
                 className={cn(
                   'h-6 rounded-full px-1 transition-colors disabled:cursor-not-allowed',
-                  active ? 'w-7 bg-slate-900' : 'w-6 hover:bg-slate-100',
+                  active ? 'w-7' : 'w-6 hover:bg-slate-100 dark:hover:bg-white/5',
                 )}
               >
                 <span
                   className={cn(
                     'mx-auto block h-1.5 rounded-full transition-all',
-                    active ? 'w-4 bg-white' : item.id < step ? 'w-1.5 bg-slate-400' : 'w-1.5 bg-slate-200',
+                    active
+                      ? 'w-4 bg-[image:var(--gradient-brand)]'
+                      : item.id < step
+                        ? 'w-1.5 bg-slate-400'
+                        : 'w-1.5 bg-slate-300 dark:bg-slate-600',
                   )}
                   aria-hidden="true"
                 />

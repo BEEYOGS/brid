@@ -6,7 +6,7 @@ export default function TopBar({ onOpenHelp, onOpenCommands, theme = 'light', on
     <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-[var(--bg)]/85 backdrop-blur-xl">
       <div className="shell flex h-16 items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[image:var(--gradient-brand)] text-[var(--on-accent)] shadow-[var(--shadow-brand)]">
             <CreditCard className="h-4 w-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">
