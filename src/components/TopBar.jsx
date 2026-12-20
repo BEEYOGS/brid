@@ -1,7 +1,7 @@
-import { CreditCard, HelpCircle, Moon, Printer, Sun } from 'lucide-react'
+import { CreditCard, HelpCircle, Moon, Printer, Search, Sun } from 'lucide-react'
 import { PopText } from './nyx/PopText'
 
-export default function TopBar({ onOpenHelp, theme = 'dark', onToggleTheme }) {
+export default function TopBar({ onOpenHelp, onOpenCommands, theme = 'dark', onToggleTheme }) {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-[var(--bg)]/85 backdrop-blur-xl">
       <div className="shell flex h-14 items-center justify-between gap-3">
@@ -39,6 +39,16 @@ export default function TopBar({ onOpenHelp, theme = 'dark', onToggleTheme }) {
             <Printer className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
             300 PPI · 87×55 mm
           </span>
+          <button
+            type="button"
+            onClick={onOpenCommands}
+            aria-label="Buka command palette (Ctrl+K)"
+            title="Command palette (Ctrl+K)"
+            className="comfort-target mr-0.5 hidden h-9 items-center gap-2 rounded-md border border-slate-200 bg-white px-2.5 font-mono text-[10px] uppercase tracking-wider text-slate-500 transition hover:border-slate-300 hover:text-slate-800 sm:inline-flex"
+          >
+            <Search className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Ctrl K</span>
+          </button>
           <button
             type="button"
             onClick={onToggleTheme}

@@ -334,10 +334,14 @@ export default function TemplateStep({
             </span>
           </div>
 
-          <div className="mx-auto max-w-[880px]">
+          <div className="relative mx-auto max-w-[880px]">
+            <span aria-hidden="true" className="absolute -left-2 -top-2 h-3.5 w-3.5 border-l border-t border-slate-300" />
+            <span aria-hidden="true" className="absolute -right-2 -top-2 h-3.5 w-3.5 border-r border-t border-slate-300" />
+            <span aria-hidden="true" className="absolute -bottom-2 -left-2 h-3.5 w-3.5 border-b border-l border-slate-300" />
+            <span aria-hidden="true" className="absolute -bottom-2 -right-2 h-3.5 w-3.5 border-b border-r border-slate-300" />
             <div
               ref={containerRef}
-              className="relative select-none overflow-hidden rounded-xl bg-slate-200 shadow-xl ring-1 ring-black/10"
+              className="relative select-none overflow-hidden rounded-md bg-slate-200 ring-1 ring-black/10"
               style={{ aspectRatio: `${CARD.width} / ${CARD.height}`, touchAction: 'none' }}
               onPointerDown={(event) => {
                 if (event.target === event.currentTarget) setSelected(null)

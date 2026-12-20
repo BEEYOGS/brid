@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { ProgressBar, Toggle } from '../ui'
 import { ShuffleLoader } from '../nyx/ShuffleLoader'
+import { NumberTicker } from '../magic/NumberTicker'
 import {
   ExportCancelledError,
   exportNames,
@@ -366,21 +367,21 @@ export default function ExportStep({
         <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-4">
           <div className="bg-white px-3 py-2.5">
             <p className="label-caps !text-[9px]">Dipilih</p>
-            <p className="mt-1 font-mono text-lg font-semibold tabular-nums leading-none text-slate-900">{formatNumber(selectedStudents.length)}</p>
+            <p className="mt-1 font-mono text-lg font-semibold tabular-nums leading-none text-slate-900"><NumberTicker value={selectedStudents.length} /></p>
           </div>
           <div className="bg-white px-3 py-2.5">
             <p className="label-caps !text-[9px]">Akan diekspor</p>
-            <p className="mt-1 font-mono text-lg font-semibold tabular-nums leading-none text-slate-900">{formatNumber(cards.length)}</p>
+            <p className="mt-1 font-mono text-lg font-semibold tabular-nums leading-none text-slate-900"><NumberTicker value={cards.length} /></p>
           </div>
           <div className="bg-white px-3 py-2.5">
             <p className={cn('label-caps !text-[9px]', selectedMissing > 0 && '!text-amber-600')}>Tanpa foto</p>
             <p className={cn('mt-1 font-mono text-lg font-semibold tabular-nums leading-none', selectedMissing > 0 ? 'text-amber-600' : 'text-slate-900')}>
-              {formatNumber(selectedMissing)}
+              <NumberTicker value={selectedMissing} />
             </p>
           </div>
           <div className="bg-white px-3 py-2.5">
             <p className="label-caps !text-[9px]">Halaman PDF</p>
-            <p className="mt-1 font-mono text-lg font-semibold tabular-nums leading-none text-brand-700">{formatNumber(pageCount)}</p>
+            <p className="mt-1 font-mono text-lg font-semibold tabular-nums leading-none text-brand-700"><NumberTicker value={pageCount} /></p>
           </div>
         </div>
 

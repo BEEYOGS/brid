@@ -62,10 +62,15 @@ export default function PreviewPanel({
           </div>
 
         <div className="p-4">
-          <div
-            className="relative overflow-hidden rounded-md bg-slate-100 shadow-inner ring-1 ring-black/10"
-            style={{ aspectRatio: '1028 / 650' }}
-          >
+          <div className="relative">
+            <span aria-hidden="true" className="absolute -left-1.5 -top-1.5 h-3 w-3 border-l border-t border-slate-300" />
+            <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 h-3 w-3 border-r border-t border-slate-300" />
+            <span aria-hidden="true" className="absolute -bottom-1.5 -left-1.5 h-3 w-3 border-b border-l border-slate-300" />
+            <span aria-hidden="true" className="absolute -bottom-1.5 -right-1.5 h-3 w-3 border-b border-r border-slate-300" />
+            <div
+              className="relative overflow-hidden rounded-sm bg-slate-100 shadow-inner ring-1 ring-black/10"
+              style={{ aspectRatio: '1028 / 650' }}
+            >
             {isFront ? (
               <>
                 <CardCanvas
@@ -96,10 +101,21 @@ export default function PreviewPanel({
             )}
 
             {isFront && student?.isSample && (
-              <span className="absolute left-2 top-2 rounded-md bg-slate-900/75 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur">
+              <span className="absolute left-2 top-2 rounded bg-slate-900/75 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-white backdrop-blur">
                 Contoh data
               </span>
             )}
+            </div>
+            <div className="mt-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400">
+              <span className="inline-flex items-center gap-1.5">
+                <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1">
+                  <circle cx="6" cy="6" r="2.5" />
+                  <path d="M6 0v12M0 6h12" />
+                </svg>
+                Proof · {isFront ? 'Depan' : 'Belakang'}
+              </span>
+              <span className="tabular-nums">87×55 mm · 300 ppi · 1028×650</span>
+            </div>
           </div>
 
           {error && isFront && (
@@ -120,45 +136,30 @@ export default function PreviewPanel({
 
           <div className="mt-4 flex items-start gap-3">
             <HaloRing className="shrink-0" duration={14} thickness={1.5}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-sm font-bold text-brand-700 ring-1 ring-brand-100">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 font-mono text-[11px] font-semibold text-brand-700 ring-1 ring-brand-100">
                 {initialsOf(student?.nama)}
               </span>
             </HaloRing>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold uppercase tracking-tight text-slate-900" title={student?.nama}>
+              <p className="truncate text-[13px] font-semibold uppercase tracking-tight text-slate-900" title={student?.nama}>
                 {student?.nama || '(Tanpa Nama)'}
               </p>
-              <p className="mt-0.5 truncate text-xs text-slate-500">
+              <p className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-wider text-slate-500">
                 {student?.nim || '—'} · {student?.prodi || '—'}
               </p>
             </div>
             <StatusBadge status={student?.status || 'sample'} short />
           </div>
 
-          <div className="mt-3 flex items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-2 text-[11px] text-slate-500">
-            <ImageIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+          <div className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400">
+            <ImageIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
             {student?.photo ? (
-              <span className="truncate" title={student.photo.name}>
+              <span className="truncate normal-case" title={student.photo.name}>
                 {student.photo.name}
               </span>
             ) : (
               <span className="italic">Belum ada foto — placeholder dipakai</span>
             )}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 bg-slate-50/60 text-center">
-          <div className="px-2 py-2.5">
-            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400">Ukuran</p>
-            <p className="mt-0.5 font-mono text-[10px] font-semibold text-slate-700">87 × 55 mm</p>
-          </div>
-          <div className="px-2 py-2.5">
-            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400">Resolusi</p>
-            <p className="mt-0.5 font-mono text-[10px] font-semibold text-slate-700">300 PPI</p>
-          </div>
-          <div className="px-2 py-2.5">
-            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400">Kanvas</p>
-            <p className="mt-0.5 font-mono text-[10px] font-semibold text-slate-700">1028 × 650 px</p>
           </div>
         </div>
         </div>

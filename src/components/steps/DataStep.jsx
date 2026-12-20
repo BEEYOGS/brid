@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import PhotoPickerModal from '../PhotoPickerModal'
 import PhotoPreviewImage from '../PhotoPreviewImage'
+import { NumberTicker } from '../magic/NumberTicker'
 import { EmptyHint, StatusBadge, useIndeterminateCheckbox } from '../ui'
 import {
   countStatuses,
@@ -249,7 +250,7 @@ export default function DataStep({
         <div
           className={cn(
             'relative overflow-hidden rounded-xl border bg-white p-4 transition',
-            excelDrag ? 'border-brand-400 ring-2 ring-brand-100' : 'border-slate-200',
+            excelDrag ? 'border-brand-400 ring-2 ring-brand-100' : excel ? 'border-slate-200' : 'border-dashed border-slate-300',
           )}
           onDragOver={(event) => {
             if (Array.from(event.dataTransfer?.types || []).includes('Files')) {
@@ -357,7 +358,7 @@ export default function DataStep({
         <div
           className={cn(
             'relative overflow-hidden rounded-xl border bg-white p-4 transition',
-            folderDrag ? 'border-brand-400 ring-2 ring-brand-100' : 'border-slate-200',
+            folderDrag ? 'border-brand-400 ring-2 ring-brand-100' : folderLoaded ? 'border-slate-200' : 'border-dashed border-slate-300',
           )}
           onDragOver={(event) => {
             event.preventDefault()
@@ -628,7 +629,7 @@ export default function DataStep({
                   {item.dot && <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', item.dot)} aria-hidden="true" />}
                 </div>
                 <p className={cn('mt-1.5 font-mono text-2xl font-semibold tabular-nums tracking-tight', item.tone || 'text-slate-900')}>
-                  {formatNumber(item.value)}
+                  <NumberTicker value={item.value} />
                 </p>
                 <p className="mt-0.5 truncate text-[10px] text-slate-400">{item.note}</p>
               </div>

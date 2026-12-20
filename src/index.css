@@ -311,6 +311,12 @@ html.dark {
     content-visibility: auto;
     contain-intrinsic-size: 320px 240px;
   }
+  /* Angka besar bergaya cetak: hanya garis luar, mengikuti tema. */
+  .numeral-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--border-strong);
+    letter-spacing: -0.06em;
+  }
 }
 
 /* Nyx UI Pop Text */

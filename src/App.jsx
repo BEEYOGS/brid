@@ -4,11 +4,20 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  BadgeCheck,
   CheckCircle2,
+  Database,
+  Download,
+  HelpCircle,
   Info,
+  LayoutTemplate,
+  Moon,
+  Sparkles,
+  Sun,
   X,
 } from 'lucide-react'
 import TopBar from './components/TopBar'
+import CommandPalette from './components/CommandPalette'
 import { PopText } from './components/nyx/PopText'
 import { GrainyBackground } from './components/nyx/GrainyBackground'
 import { BlurFade } from './components/magic/BlurFade'
@@ -135,6 +144,7 @@ export default function App() {
   const [previewSide, setPreviewSide] = useState('front')
 
   const [helpOpen, setHelpOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const [fontsReady, setFontsReady] = useState(false)
   const [toasts, setToasts] = useState([])
 
@@ -191,6 +201,18 @@ export default function App() {
       /* abaikan */
     }
   }, [theme])
+
+  // Command palette: Ctrl/⌘ K
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPaletteOpen((open) => !open)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   // Toast
   const dismissToast = useCallback((id) => {
@@ -598,6 +620,20 @@ export default function App() {
 
   const handleSelectPreview = useCallback((id) => setPreviewId(id), [])
 
+  // ============ Command palette ============
+  const commands = useMemo(
+    () => [
+      { id: 'step-1', label: 'Ke Langkah 1 · Template & Tata Letak', hint: '01', keywords: 'template layout tata letak', icon: LayoutTemplate, run: () => goToStep(1) },
+      { id: 'step-2', label: 'Ke Langkah 2 · Data & Folder Foto', hint: '02', keywords: 'excel data foto folder', icon: Database, run: () => goToStep(2) },
+      { id: 'step-3', label: 'Ke Langkah 3 · Verifikasi & Latar Foto', hint: '03', keywords: 'verifikasi latar background', icon: BadgeCheck, enabled: hasStudents, run: () => goToStep(3) },
+      { id: 'step-4', label: 'Ke Langkah 4 · Generate & Download', hint: '04', keywords: 'ekspor export pdf png download', icon: Download, enabled: hasStudents, run: () => goToStep(4) },
+      { id: 'sample', label: 'Muat data contoh (Excel)', keywords: 'contoh sample excel', icon: Sparkles, run: () => handleLoadSampleExcel() },
+      { id: 'theme', label: theme === 'dark' ? 'Aktifkan tema terang' : 'Aktifkan tema gelap', hint: 'T', keywords: 'tema theme gelap terang dark light', icon: theme === 'dark' ? Sun : Moon, run: toggleTheme },
+      { id: 'help', label: 'Buka panduan', hint: '?', keywords: 'help bantuan panduan', icon: HelpCircle, run: () => setHelpOpen(true) },
+    ],
+    [goToStep, handleLoadSampleExcel, hasStudents, theme, toggleTheme],
+  )
+
   // ============ Render ============
   const stepMeta = STEPS.find((s) => s.id === step) || STEPS[0]
   const backDisabled = step === 1
@@ -613,37 +649,52 @@ export default function App() {
         >
           Lewati ke konten utama
         </a>
-        <TopBar onOpenHelp={() => setHelpOpen(true)} theme={theme} onToggleTheme={toggleTheme} />
+        <TopBar
+          onOpenHelp={() => setHelpOpen(true)}
+          onOpenCommands={() => setPaletteOpen(true)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
         <Stepper current={step} onSelect={goToStep} hasStudents={hasStudents} />
 
       <main id="konten" className="shell scroll-mt-24 py-5 lg:py-6">
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_372px]">
           <section className="min-w-0 space-y-4">
-            <div className="flex flex-wrap items-end justify-between gap-3 px-0.5">
-              <div className="min-w-0">
-                <p className="label-caps flex items-center gap-2">
-                  <span className="text-brand-600">Langkah 0{stepMeta.id}</span>
-                  <span className="h-px w-5 bg-slate-300" aria-hidden="true" />
-                  <span>dari 0{STEPS.length}</span>
-                </p>
-                <PopText
-                  as="h2"
-                  text={stepMeta.title}
-                  hoverColor="var(--accent)"
-                  className="display-3 mt-1.5"
-                />
-                <p className="mt-1 text-sm text-slate-500">{stepMeta.description}</p>
-              </div>
-              {excel && (
-                <div className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500 sm:inline-flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                  <span className="max-w-[220px] truncate normal-case" title={excel.fileName}>
-                    {excel.fileName}
+            <div className="border-b border-slate-200/80 pb-4">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-4">
+                  <span
+                    aria-hidden="true"
+                    className="numeral-outline mt-1 hidden select-none font-mono text-[44px] font-light leading-none tracking-tighter sm:block"
+                  >
+                    {String(stepMeta.id).padStart(2, '0')}
                   </span>
-                  <span className="text-slate-300">/</span>
-                  <span className="tabular-nums">{formatNumber(students.length)} mhs</span>
+                  <div className="min-w-0">
+                    <p className="label-caps flex items-center gap-2">
+                      <span className="text-brand-600">Langkah {stepMeta.id}</span>
+                      <span className="h-px w-5 bg-slate-300" aria-hidden="true" />
+                      <span>{STEPS.length} tahap</span>
+                    </p>
+                    <PopText
+                      as="h2"
+                      text={stepMeta.title}
+                      hoverColor="var(--accent)"
+                      className="mt-1 text-[clamp(1.5rem,1rem+1.4vw,2.125rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-slate-900"
+                    />
+                    <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-slate-500">{stepMeta.description}</p>
+                  </div>
                 </div>
-              )}
+                {excel && (
+                  <div className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500 sm:inline-flex">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                    <span className="max-w-[220px] truncate normal-case" title={excel.fileName}>
+                      {excel.fileName}
+                    </span>
+                    <span className="text-slate-300">/</span>
+                    <span className="tabular-nums">{formatNumber(students.length)} mhs</span>
+                  </div>
+                )}
+              </div>
             </div>
 
             <BlurFade key={step}>
@@ -796,6 +847,7 @@ export default function App() {
       </footer>
 
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} commands={commands} />
 
       {/* Toast stack */}
       <div
