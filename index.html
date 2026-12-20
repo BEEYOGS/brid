@@ -4,17 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Smart KTM Generator</title>
-    <meta name="theme-color" content="#f6f4f0" />
+    <meta name="theme-color" content="#08080a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="description" content="Generator Kartu Tanda Mahasiswa otomatis dari Excel + folder foto, 100% di browser." />
     <script>
-      // Tema awal sebelum React dimuat agar tidak berkedip (default: terang).
+      // Tema awal sebelum React dimuat agar tidak berkedip (default: gelap).
       try {
         var savedTheme = localStorage.getItem('ktm-theme')
-        var useDark = savedTheme === 'dark'
+        var useDark = savedTheme ? savedTheme === 'dark' : true
         if (useDark) document.documentElement.classList.add('dark')
       } catch (e) {
-        /* abaikan */
+        document.documentElement.classList.add('dark')
       }
     </script>
   </head>

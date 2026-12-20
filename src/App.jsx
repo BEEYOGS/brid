@@ -195,7 +195,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#08080a' : '#f6f4f0')
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#08080a' : '#f6f4ef')
     try {
       localStorage.setItem('ktm-theme', theme)
     } catch {
@@ -656,6 +656,11 @@ export default function App() {
           onOpenCommands={() => setPaletteOpen(true)}
           theme={theme}
           onToggleTheme={toggleTheme}
+          currentStep={step}
+          onSelectStep={goToStep}
+          hasStudents={hasStudents}
+          onNextStep={step < 4 ? () => goToStep(step + 1) : undefined}
+          nextDisabled={step === 2 && !hasStudents}
         />
         <Stepper current={step} onSelect={goToStep} hasStudents={hasStudents} />
 

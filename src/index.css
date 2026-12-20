@@ -747,6 +747,78 @@ html.dark {
   background-color: #4b4b53;
 }
 
+/* ================================================================
+   PROOF ISLAND
+   Kartu pratinjau tetap terang di tema gelap, seperti kartu studio
+   putih pada in.torma. Aturan ini mengembalikan warna terang untuk
+   isi kartu tanpa mengubah komponennya.
+   ================================================================ */
+.proof-island {
+  color-scheme: light;
+}
+.dark .proof-island.bg-white {
+  background-color: #ffffff;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+}
+.dark .proof-island .bg-white {
+  background-color: #ffffff;
+}
+.dark .proof-island .text-slate-900 {
+  color: #18181b;
+}
+.dark .proof-island .text-slate-700 {
+  color: #3f3f46;
+}
+.dark .proof-island .text-slate-600 {
+  color: #52525b;
+}
+.dark .proof-island .text-slate-500 {
+  color: #71717a;
+}
+.dark .proof-island .text-slate-400 {
+  color: #a1a1aa;
+}
+.dark .proof-island .bg-white\/60 {
+  background-color: rgba(255, 255, 255, 0.72);
+}
+.dark .proof-island .bg-slate-100 {
+  background-color: #f4f4f5;
+}
+.dark .proof-island .bg-slate-50\/60 {
+  background-color: #fafafa;
+}
+.dark .proof-island .border-slate-100 {
+  border-color: #f4f4f5;
+}
+.dark .proof-island .border-slate-200\/80 {
+  border-color: #e4e4e7;
+}
+.dark .proof-island .bg-brand-50 {
+  background-color: #fff7ed;
+}
+.dark .proof-island .text-brand-700 {
+  color: #c2410c;
+}
+.dark .proof-island .ring-brand-100 {
+  --tw-ring-color: #ffedd5;
+}
+.dark .proof-island .text-emerald-700,
+.dark .proof-island .text-emerald-600 {
+  color: #047857;
+}
+.dark .proof-island .text-amber-700 {
+  color: #b45309;
+}
+.dark .proof-island .text-rose-700 {
+  color: #be123c;
+}
+.dark .proof-island .text-sky-700 {
+  color: #0369a1;
+}
+.dark .proof-island .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #f4f4f5;
+}
+
 /* Select bawaan browser */
 .dark select,
 .dark option {

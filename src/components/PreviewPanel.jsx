@@ -26,7 +26,7 @@ export default function PreviewPanel({
   return (
     <aside className="space-y-3">
       <GlowCard className="rounded-xl" intensity={0.45}>
-        <div className="relative overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-soft">
+        <div className="proof-island relative overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-soft">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-56"
@@ -71,7 +71,7 @@ export default function PreviewPanel({
             </div>
           </div>
 
-        <div className="bg-[var(--bg-subtle)] p-4">
+        <div className="bg-slate-100 p-4">
           <TiltCard className="rounded-[3px]">
             <StarBorder
               radius="3px"
