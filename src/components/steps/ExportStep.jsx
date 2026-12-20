@@ -536,7 +536,7 @@ export default function ExportStep({
       {/* Secondary exports */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* Single */}
-        <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4">
+        <div className="card-lift flex flex-col rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center gap-2.5">
             <div className="icon-chip h-8 w-8">
               <ImageIcon className="h-4 w-4" aria-hidden="true" />
@@ -570,7 +570,7 @@ export default function ExportStep({
         </div>
 
         {/* Batch PNG */}
-        <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4">
+        <div className="card-lift flex flex-col rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center gap-2.5">
             <div className="icon-chip h-8 w-8">
               <Images className="h-4 w-4" aria-hidden="true" />
@@ -597,7 +597,7 @@ export default function ExportStep({
         </div>
 
         {/* Sheet A4/F4 */}
-        <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4">
+        <div className="card-lift flex flex-col rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center gap-2.5">
             <div className="icon-chip h-8 w-8">
               <Printer className="h-4 w-4" aria-hidden="true" />

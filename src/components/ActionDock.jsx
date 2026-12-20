@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react'
 import { STEPS } from '../lib/constants'
 import { cn } from '../lib/utils'
+import { ShimmerLayer } from './magic/ShimmerButton'
 
 /**
  * Dock aksi mengambang di bawah: navigasi utama aplikasi.
@@ -74,10 +75,13 @@ export default function ActionDock({
             type="button"
             onClick={onNext}
             disabled={nextDisabled}
-            className="btn-primary btn-sm rounded-full"
+            className="btn-primary btn-sm relative overflow-hidden rounded-full"
           >
-            {nextLabel}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ShimmerLayer duration={3.6} color="rgba(255,255,255,0.35)" />
+            <span className="relative z-10 inline-flex items-center gap-2">
+              {nextLabel}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </span>
           </button>
         )}
       </div>

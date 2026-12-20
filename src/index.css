@@ -296,6 +296,17 @@ html.dark {
     background-color: var(--accent-soft);
     color: var(--accent-on-soft);
   }
+  .card-lift {
+    transition:
+      transform 280ms var(--motion-ease),
+      border-color 200ms ease,
+      box-shadow 280ms var(--motion-ease);
+  }
+  .card-lift:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: var(--shadow-brand-soft);
+  }
 }
 
 @layer utilities {

@@ -575,7 +575,7 @@ export default function DataStep({
               text: 'Sistem mencocokkan nama (exact → sebagian → fuzzy), mengganti latar foto jadi merah, lalu siap diekspor 300 PPI.',
             },
           ].map((item) => (
-            <div key={item.title} className="group rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300">
+            <div key={item.title} className="card-lift group rounded-xl border border-slate-200 bg-white p-4">
               <div className="flex items-start justify-between">
                 <div className="icon-chip">
                   <item.icon className="h-4 w-4" aria-hidden="true" />

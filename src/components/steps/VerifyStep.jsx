@@ -49,8 +49,8 @@ const VerifyCard = memo(function VerifyCard({ student, thumb, active, isAi, onSe
       type="button"
       onClick={() => onSelect(student.id)}
       className={cn(
-        'group cv-card overflow-hidden rounded-xl border bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md',
-        active ? 'border-brand-600 ring-2 ring-brand-200' : 'border-slate-200 hover:border-slate-300',
+        'group cv-card overflow-hidden rounded-xl border bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-md',
+        active ? 'border-brand-500 ring-1 ring-brand-300' : 'border-slate-200',
       )}
       title={`${student.nama || '(Tanpa Nama)'} — ${statusLabel}`}
     >
@@ -257,7 +257,9 @@ export default function VerifyStep({
           <span
             className={cn(
               'flex h-8 w-8 items-center justify-center rounded-md',
-              active ? 'bg-[var(--accent-soft)] text-[var(--accent-on-soft)]' : 'bg-slate-100 text-slate-500',
+              active
+                ? 'bg-[image:var(--gradient-brand)] text-[var(--on-accent)] shadow-[var(--shadow-brand)]'
+                : 'bg-slate-100 text-slate-500',
             )}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />

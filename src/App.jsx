@@ -711,7 +711,9 @@ export default function App() {
                         return (
                           <>
                             {words.join(' ')}{' '}
-                            <span className="bg-[image:var(--gradient-brand)] bg-clip-text text-transparent">{last}</span>
+                            <span className="animate-gradient-text bg-[image:var(--gradient-brand)] bg-clip-text text-transparent">
+                              {last}
+                            </span>
                           </>
                         )
                       })()}

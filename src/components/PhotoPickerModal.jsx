@@ -112,7 +112,7 @@ export default function PhotoPickerModal({ open, onClose, student, photos, onSel
                 }}
                 className={cn(
                   'group overflow-hidden rounded-lg border bg-white text-left transition hover:-translate-y-0.5 hover:shadow-sm',
-                  active ? 'border-brand-500 ring-1 ring-brand-300' : 'border-slate-200 hover:border-slate-300',
+                  active ? 'border-brand-500 ring-1 ring-brand-300' : 'border-slate-200 hover:border-brand-300',
                 )}
                 title={photo.name}
               >
