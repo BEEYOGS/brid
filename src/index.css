@@ -634,6 +634,7 @@ html.dark {
 }
 
 .dark .bg-amber-50,
+.dark .bg-amber-50\/50,
 .dark .bg-amber-50\/70 {
   background-color: rgba(245, 158, 11, 0.12);
 }

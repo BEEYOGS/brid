@@ -651,12 +651,19 @@ export default function DataStep({
           </div>
 
           {matchStats.missing > 0 && folderLoaded && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-200/70 bg-amber-50/50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-800">
+            <div className="flex flex-wrap items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-800">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>
-                <strong>{matchStats.missing} mahasiswa belum memiliki foto.</strong> Klik tombol <em>Pilih Foto</em> pada barisnya untuk memilih
-                dari folder atau upload manual, atau biarkan placeholder saat ekspor.
+              <span className="min-w-0 flex-1">
+                <strong>{matchStats.missing} mahasiswa belum memiliki foto.</strong> Pilih foto per baris, atau biarkan placeholder saat
+                ekspor.
               </span>
+              <button
+                type="button"
+                onClick={() => setStatusFilter('missing')}
+                className="shrink-0 rounded-md border border-amber-200 bg-white/60 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-amber-900 transition hover:bg-white"
+              >
+                Tampilkan
+              </button>
             </div>
           )}
 
