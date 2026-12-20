@@ -25,6 +25,9 @@ function cacheSet(key, value) {
 }
 
 export function canvasToBlob(canvas, type = 'image/png', quality = 0.95) {
+  if (typeof canvas.convertToBlob === 'function') {
+    return canvas.convertToBlob({ type, quality })
+  }
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
@@ -37,6 +40,17 @@ export function canvasToBlob(canvas, type = 'image/png', quality = 0.95) {
   })
 }
 
+/** Buat kanvas di main thread (HTMLCanvasElement) atau di Web Worker (OffscreenCanvas). */
+function createCanvas(width, height) {
+  if (typeof document !== 'undefined') {
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    return canvas
+  }
+  return new OffscreenCanvas(width, height)
+}
+
 async function drawPhotoToCanvas(photo, maxDim) {
   const img = await loadImage(photo.url)
   const iw = img.naturalWidth || img.width
@@ -45,9 +59,7 @@ async function drawPhotoToCanvas(photo, maxDim) {
   const ratio = Math.min(1, maxDim / Math.max(iw, ih))
   const w = Math.max(1, Math.round(iw * ratio))
   const h = Math.max(1, Math.round(ih * ratio))
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
+  const canvas = createCanvas(w, h)
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(img, 0, 0, w, h)
@@ -108,7 +120,7 @@ function estimateBackground(data, w, h) {
  * 3. Hanya area terhapus yang tersambung ke tepi gambar yang dibuang.
  * 4. Matting lembut di pita tepi + decontaminasi warna (menghilangkan garis putih/halo latar).
  */
-async function makeQuickCutout(photo, tolerance, maxDim) {
+export async function makeQuickCutout(photo, tolerance, maxDim) {
   const canvas = await drawPhotoToCanvas(photo, maxDim)
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   const w = canvas.width
@@ -381,6 +393,57 @@ function aiErrorMessage(error) {
   return `Gagal menghapus latar dengan Mode AI. Pastikan koneksi internet aktif (model AI diunduh sekali saat pertama dipakai), lalu tekan "Coba lagi" — atau beralih ke Mode Cepat. (${error?.message || error})`
 }
 
+/* ------------------------------------------------------------------ */
+/* Web Worker: Mode Cepat diproses di luar main thread agar UI mulus   */
+/* ------------------------------------------------------------------ */
+
+let cutoutWorker = null
+let workerRequestId = 0
+const workerRequests = new Map()
+
+function getCutoutWorker() {
+  if (cutoutWorker) return cutoutWorker
+  if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return null
+  try {
+    cutoutWorker = new Worker(new URL('../workers/cutout.worker.js', import.meta.url), { type: 'module' })
+  } catch {
+    cutoutWorker = null
+    return null
+  }
+  cutoutWorker.onmessage = (event) => {
+    const { id, ok, bitmap, error } = event.data || {}
+    const request = workerRequests.get(id)
+    if (!request) return
+    workerRequests.delete(id)
+    if (ok) request.resolve(bitmap)
+    else request.reject(new Error(error || 'Gagal memproses foto'))
+  }
+  cutoutWorker.onerror = (event) => {
+    const error = new Error(event?.message || 'Worker pemrosesan foto gagal')
+    for (const request of workerRequests.values()) request.reject(error)
+    workerRequests.clear()
+    cutoutWorker?.terminate()
+    cutoutWorker = null
+  }
+  return cutoutWorker
+}
+
+/** Kirim satu foto ke worker; hasilnya ImageBitmap (transferable). */
+function cutoutInWorker(photo, tolerance, maxDim) {
+  const worker = getCutoutWorker()
+  if (!worker) return null
+  const id = (workerRequestId += 1)
+  return new Promise((resolve, reject) => {
+    workerRequests.set(id, { resolve, reject })
+    worker.postMessage({
+      id,
+      photo: { id: photo.id, url: photo.url, lastModified: photo.lastModified || 0 },
+      tolerance,
+      maxDim,
+    })
+  })
+}
+
 /**
  * Menghasilkan canvas cutout (latar transparan) untuk sebuah foto.
  * @param {object} photo  { id, url, file, name }
@@ -403,7 +466,8 @@ export async function getCutout(photo, settings, options = {}) {
   if (mode === 'ai') {
     result = await makeAiCutout(photo, maxDim, onProgress)
   } else {
-    result = await makeQuickCutout(photo, tolerance, maxDim)
+    const viaWorker = cutoutInWorker(photo, tolerance, maxDim)
+    result = viaWorker ? await viaWorker : await makeQuickCutout(photo, tolerance, maxDim)
   }
 
   if (cache) cacheSet(key, result)
