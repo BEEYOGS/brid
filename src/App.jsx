@@ -658,6 +658,9 @@ export default function App() {
         <Stepper current={step} onSelect={goToStep} hasStudents={hasStudents} />
 
       <main id="konten" className="shell scroll-mt-24 py-5 lg:py-6">
+        <div className="flex items-start gap-6">
+          <Stepper variant="rail" current={step} onSelect={goToStep} hasStudents={hasStudents} />
+          <div className="min-w-0 flex-1">
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_372px]">
           <section className="min-w-0 space-y-4">
             <div className="border-b border-slate-200/80 pb-4">
@@ -833,6 +836,8 @@ export default function App() {
               fontsReady={fontsReady}
             />
           </div>
+        </div>
+        </div>
         </div>
       </main>
 
