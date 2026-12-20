@@ -2,8 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
   BadgeCheck,
   CheckCircle2,
   Database,
@@ -17,11 +15,11 @@ import {
   X,
 } from 'lucide-react'
 import TopBar from './components/TopBar'
+import ActionDock from './components/ActionDock'
 import CommandPalette from './components/CommandPalette'
 import { PopText } from './components/nyx/PopText'
 import { GrainyBackground } from './components/nyx/GrainyBackground'
 import { BlurFade } from './components/magic/BlurFade'
-import Stepper from './components/Stepper'
 import PreviewPanel from './components/PreviewPanel'
 import HelpModal from './components/HelpModal'
 import TemplateStep from './components/steps/TemplateStep'
@@ -194,7 +192,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#08080a' : '#f6f4ef')
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#08080a' : '#f7f6f3')
     try {
       localStorage.setItem('ktm-theme', theme)
     } catch {
@@ -654,15 +652,9 @@ export default function App() {
           onOpenCommands={() => setPaletteOpen(true)}
           theme={theme}
           onToggleTheme={toggleTheme}
-          currentStep={step}
-          onSelectStep={goToStep}
-          hasStudents={hasStudents}
-          onNextStep={step < 4 ? () => goToStep(step + 1) : undefined}
-          nextDisabled={step === 2 && !hasStudents}
         />
-        <Stepper current={step} onSelect={goToStep} hasStudents={hasStudents} />
 
-      <main id="konten" className="shell scroll-mt-24 py-8 lg:py-10">
+      <main id="konten" className="shell scroll-mt-24 pb-32 pt-8 lg:pt-10">
         <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
           <section className="min-w-0 space-y-6">
             <div className="border-b border-slate-200/80 pb-8">
@@ -785,43 +777,6 @@ export default function App() {
               />
             )}
             </BlurFade>
-
-            {/* Navigasi bawah */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-4">
-              <button
-                type="button"
-                onClick={() => goToStep(step - 1)}
-                disabled={backDisabled}
-                className={cn('btn-ghost btn', backDisabled && 'invisible')}
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                Kembali
-              </button>
-
-              <p className="hidden font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400 md:block">
-                {step === 2 && !hasStudents
-                  ? 'Muat file Excel terlebih dahulu untuk melanjutkan'
-                  : 'Tata letak & pengaturan foto tersimpan otomatis'}
-              </p>
-
-              {step < 4 ? (
-                <button
-                  type="button"
-                  onClick={() => goToStep(step + 1)}
-                  disabled={nextDisabled}
-                  title={nextDisabled ? 'Muat data Excel terlebih dahulu' : undefined}
-                  className="btn-primary btn"
-                >
-                  {STEP_NEXT_LABEL[step]}
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-600">
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Siap diekspor 300 PPI
-                </span>
-              )}
-            </div>
           </section>
 
           <div className="xl:sticky xl:top-[112px]">
@@ -850,6 +805,18 @@ export default function App() {
           </p>
         </div>
       </footer>
+
+      <ActionDock
+        step={step}
+        onSelectStep={goToStep}
+        onBack={() => goToStep(step - 1)}
+        onNext={() => goToStep(step + 1)}
+        backDisabled={backDisabled}
+        nextDisabled={nextDisabled}
+        nextLabel={step === 1 ? 'Data & Foto' : step === 2 ? 'Verifikasi' : 'Ekspor'}
+        hasStudents={hasStudents}
+        done={step === 4}
+      />
 
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} commands={commands} />
