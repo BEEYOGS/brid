@@ -662,10 +662,10 @@ export default function App() {
         />
         <Stepper current={step} onSelect={goToStep} hasStudents={hasStudents} />
 
-      <main id="konten" className="shell scroll-mt-24 py-5 lg:py-6">
-        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
-          <section className="min-w-0 space-y-4">
-            <div className="border-b border-slate-200/80 pb-5">
+      <main id="konten" className="shell scroll-mt-24 py-8 lg:py-10">
+        <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
+          <section className="min-w-0 space-y-6">
+            <div className="border-b border-slate-200/80 pb-8">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div className="min-w-0">
                   <p className="label-caps flex items-center gap-2">
@@ -674,20 +674,20 @@ export default function App() {
                       Langkah {stepMeta.id} / {STEPS.length}
                     </span>
                   </p>
-                  <div className="relative mt-2 inline-block">
+                  <div className="relative mt-3 inline-block">
                     <PopText
                       key={stepMeta.id}
                       as="h2"
                       text={stepMeta.title}
                       hoverColor="var(--accent)"
-                      className="animate-rise max-w-[16ch] text-[clamp(2rem,1rem+4vw,3.75rem)] font-semibold leading-[0.96] tracking-[-0.055em] text-slate-900"
+                      className="animate-rise max-w-[18ch] text-[clamp(2.25rem,1rem+5vw,5rem)] font-semibold leading-[0.92] tracking-[-0.06em] text-slate-900"
                     />
                     <span
                       aria-hidden="true"
-                      className="absolute -bottom-2 left-0 h-[4px] w-16 rounded-full bg-[image:var(--gradient-brand)]"
+                      className="absolute -bottom-2.5 left-0 h-[5px] w-20 rounded-full bg-[image:var(--gradient-brand)]"
                     />
                   </div>
-                  <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-500">{stepMeta.description}</p>
+                  <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-500">{stepMeta.description}</p>
                 </div>
                 {excel && (
                   <div className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500 sm:inline-flex">

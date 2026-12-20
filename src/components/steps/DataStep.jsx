@@ -325,27 +325,31 @@ export default function DataStep({
                 </div>
               ) : null}
 
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="mt-3 flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 pl-4 transition focus-within:border-brand-400">
+                <FileSpreadsheet className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                <span className="min-w-0 flex-1 truncate text-xs text-slate-500" title={excel?.fileName || ''}>
+                  {excel ? excel.fileName : 'Pilih file Excel atau tarik ke sini…'}
+                </span>
                 <button
                   type="button"
                   onClick={() => excelInputRef.current?.click()}
-                  className="btn-primary btn-sm"
+                  className="btn-primary btn-sm shrink-0 rounded-full"
                 >
                   <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                  {excel ? 'Ganti File' : 'Pilih File Excel'}
+                  {excel ? 'Ganti' : 'Pilih File'}
                 </button>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={onLoadSampleExcel}
-                  className="btn-outline btn-sm"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-700 hover:underline"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+                  <Sparkles className="h-3 w-3" aria-hidden="true" />
                   Muat data contoh
                 </button>
+                <span className="font-mono text-[9px] uppercase tracking-wider text-slate-400">drag &amp; drop didukung</span>
               </div>
-              <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                Tarik &amp; lepas file Excel ke kartu ini juga bisa
-              </p>
             </div>
           </div>
           <input
@@ -414,51 +418,51 @@ export default function DataStep({
                 </div>
               ) : null}
 
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                {supportsFs && (
-                  <button
-                    type="button"
-                    onClick={handlePickFolderClick}
-                    disabled={folderReading}
-                    className="btn-primary btn-sm"
-                  >
-                    {folderReading ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                    {folderReading ? 'Membaca folder…' : folderLoaded ? 'Ganti Folder' : 'Pilih Folder'}
-                  </button>
-                )}
+              <div className="mt-3 flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 pl-4 transition focus-within:border-brand-400">
+                <Folder className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                <span className="min-w-0 flex-1 truncate text-xs text-slate-500" title={folderLoaded ? folder.name : ''}>
+                  {folderLoaded ? folder.name : 'Pilih folder foto mahasiswa…'}
+                </span>
+                <button
+                  type="button"
+                  onClick={supportsFs ? handlePickFolderClick : () => folderInputRef.current?.click()}
+                  disabled={folderReading}
+                  className="btn-primary btn-sm shrink-0 rounded-full"
+                >
+                  {folderReading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {folderReading ? 'Membaca…' : folderLoaded ? 'Ganti' : 'Pilih Folder'}
+                </button>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => folderInputRef.current?.click()}
                   disabled={folderReading}
-                  className={cn('btn-outline btn-sm', !supportsFs && 'border-brand-200 bg-brand-50/50 text-brand-700')}
+                  className="text-[11px] font-medium text-slate-500 transition hover:text-brand-700 hover:underline disabled:opacity-60"
                 >
-                  <Folder className="h-3.5 w-3.5" aria-hidden="true" />
-                  {supportsFs ? 'Input folder (fallback)' : 'Pilih Folder Foto'}
+                  Input folder (fallback)
                 </button>
-                <input
-                  ref={(el) => {
-                    folderInputRef.current = el
-                    if (el) {
-                      el.setAttribute('webkitdirectory', '')
-                      el.setAttribute('directory', '')
-                    }
-                  }}
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  className="hidden"
-                  aria-label="Pilih folder foto"
-                  onChange={handleFolderFileInput}
-                />
+                <span className="font-mono text-[9px] uppercase tracking-wider text-slate-400">drag &amp; drop didukung</span>
               </div>
-              <p className="mt-2 flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                <Info className="h-3 w-3" aria-hidden="true" />
-                Bisa juga tarik &amp; lepas folder ke kartu ini
-              </p>
+              <input
+                ref={(el) => {
+                  folderInputRef.current = el
+                  if (el) {
+                    el.setAttribute('webkitdirectory', '')
+                    el.setAttribute('directory', '')
+                  }
+                }}
+                type="file"
+                multiple
+                accept="image/*"
+                className="hidden"
+                aria-label="Pilih folder foto"
+                onChange={handleFolderFileInput}
+              />
               {!supportsFs && (
                 <p className="mt-1.5 text-[10px] leading-relaxed text-amber-600">
                   Browser ini belum mendukung File System Access API — gunakan tombol pilih folder atau Chrome/Edge terbaru.
