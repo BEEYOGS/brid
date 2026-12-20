@@ -23,58 +23,60 @@ const FIELD_LABELS = { nama: 'NAMA', prodi: 'PRODI', nim: 'NIM' }
 function TemplateAssetCard({ side, title, description, asset, img, onFile, onReset, onRemove }) {
   const inputRef = useRef(null)
   return (
-    <ShiningCard className="flex flex-col gap-3 border border-slate-200 bg-white p-4 shadow-sm sm:flex-row">
-      <div className="relative aspect-[1028/650] w-full shrink-0 overflow-hidden rounded-lg bg-slate-100 ring-1 ring-black/10 sm:w-[148px]">
-        {asset && img ? (
-          <img src={asset.src} alt={`Template ${title}`} width={1028} height={650} className="h-full w-full object-cover" />
-        ) : asset ? (
-          <div className="flex h-full items-center justify-center text-slate-400">
-            <Loader2 className="h-5 w-5 animate-spin" />
-          </div>
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-1 text-slate-400">
-            <ImageIcon className="h-6 w-6" />
-            <span className="text-[10px] font-medium">Belum ada</span>
-          </div>
-        )}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-          {asset?.isDefault ? (
-            <span className="tag-mono">Default</span>
+    <ShiningCard className="flex flex-col gap-3 border border-slate-200 bg-white p-4">
+      <div className="flex items-start gap-3">
+        <div className="relative aspect-[1028/650] w-[116px] shrink-0 overflow-hidden rounded-md bg-slate-100 ring-1 ring-black/10 dark:ring-white/10">
+          {asset && img ? (
+            <img src={asset.src} alt={`Template ${title}`} width={1028} height={650} className="h-full w-full object-cover" />
           ) : asset ? (
-            <span className="tag-mono border-emerald-200 bg-emerald-50 text-emerald-700">Kustom</span>
+            <div className="flex h-full items-center justify-center text-slate-400">
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+            </div>
           ) : (
-            <span className="tag-mono border-amber-200 bg-amber-50 text-amber-700">Opsional</span>
+            <div className="flex h-full flex-col items-center justify-center gap-1 text-slate-400">
+              <ImageIcon className="h-5 w-5" aria-hidden="true" />
+              <span className="text-[10px] font-medium">Belum ada</span>
+            </div>
           )}
         </div>
-        <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">{description}</p>
-        <p className="mt-1 truncate font-mono text-[10px] uppercase tracking-wider text-slate-500" title={asset?.name || ''}>
-          {asset?.name || 'Belum ada file'}
-        </p>
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-          <button type="button" onClick={() => inputRef.current?.click()} className="btn-outline btn-sm">
-            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-            {asset ? 'Ganti Gambar' : 'Unggah Gambar'}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+            {asset?.isDefault ? (
+              <span className="tag-mono">Default</span>
+            ) : asset ? (
+              <span className="tag-mono border-emerald-200 bg-emerald-50 text-emerald-700">Kustom</span>
+            ) : (
+              <span className="tag-mono border-amber-200 bg-amber-50 text-amber-700">Opsional</span>
+            )}
+          </div>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">{description}</p>
+          <p className="mt-1 truncate font-mono text-[10px] uppercase tracking-wider text-slate-500" title={asset?.name || ''}>
+            {asset?.name || 'Belum ada file'}
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button type="button" onClick={() => inputRef.current?.click()} className="btn-outline btn-sm">
+          <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+          {asset ? 'Ganti Gambar' : 'Unggah Gambar'}
+        </button>
+        {(!asset || !asset.isDefault) && (
+          <button type="button" onClick={() => onReset(side)} className="btn-ghost btn-sm">
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Pakai default
           </button>
-          {(!asset || !asset.isDefault) && (
-            <button type="button" onClick={() => onReset(side)} className="btn-ghost btn-sm">
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Pakai default
-            </button>
-          )}
-          {side === 'back' && asset && (
-            <button
-              type="button"
-              onClick={() => onRemove(side)}
-              className="btn btn-sm border border-transparent text-rose-500 transition hover:bg-rose-50 hover:text-rose-700"
-            >
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Hapus
-            </button>
-          )}
-        </div>
+        )}
+        {side === 'back' && asset && (
+          <button
+            type="button"
+            onClick={() => onRemove(side)}
+            className="btn btn-sm border border-transparent text-rose-500 transition hover:bg-rose-50 hover:text-rose-700"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            Hapus
+          </button>
+        )}
       </div>
       <input
         ref={inputRef}

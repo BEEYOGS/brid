@@ -365,7 +365,7 @@ export default function VerifyStep({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {PHOTO_COLOR_PRESETS.map((preset) => {
               const active = preset.value.toUpperCase() === photoCfg.bgColor.toUpperCase()
               return (

@@ -60,24 +60,24 @@
 
 html.dark {
   color-scheme: dark;
-  --bg: #09090b;
-  --bg-subtle: #111113;
-  --surface: #111113;
-  --surface-elevated: #18181b;
-  --surface-hover: #27272a;
-  --surface-hover-strong: #3f3f46;
-  --text-primary: #fafafa;
-  --text-secondary: #d4d4d8;
-  --text-muted: #a1a1aa;
-  --border: #27272a;
-  --border-strong: #52525b;
+  --bg: #08080a;
+  --bg-subtle: #0d0d0f;
+  --surface: #101012;
+  --surface-elevated: #17171a;
+  --surface-hover: #1e1e22;
+  --surface-hover-strong: #2a2a2f;
+  --text-primary: #f7f7f8;
+  --text-secondary: #b6b6be;
+  --text-muted: #8b8b94;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
 
-  --accent: #fe500d;
-  --accent-hover: #ff7333;
-  --accent-soft: rgba(254, 80, 13, 0.16);
-  --accent-on-soft: #ff7333;
+  --accent: #ff5a1f;
+  --accent-hover: #ff7a45;
+  --accent-soft: rgba(255, 90, 31, 0.14);
+  --accent-on-soft: #ff8a5c;
   --on-accent: #0b0b0b;
-  --accent-plus: #ff7333;
+  --accent-plus: #ff8a5c;
 
   --danger: #f87171;
   --danger-fg: #fca5a5;
@@ -88,19 +88,19 @@ html.dark {
   --info: #60a5fa;
   --info-fg: #93c5fd;
 
-  --gradient-brand: linear-gradient(100deg, #ff7333 0%, #fe500d 100%);
-  --gradient-cool: linear-gradient(100deg, #fe500d 0%, #c2410c 100%);
-  --gradient-warm: linear-gradient(100deg, #ff8a4c 0%, #fe500d 100%);
+  --gradient-brand: linear-gradient(100deg, #ff8a4c 0%, #ff5a1f 55%, #f04a0e 100%);
+  --gradient-cool: linear-gradient(100deg, #ff5a1f 0%, #c2410c 100%);
+  --gradient-warm: linear-gradient(100deg, #ff8a4c 0%, #ff5a1f 100%);
   --gradient-mesh:
-    radial-gradient(58% 62% at 8% 6%, rgba(228, 228, 231, 0.08) 0%, transparent 62%),
-    radial-gradient(52% 56% at 96% 0%, rgba(161, 161, 170, 0.06) 0%, transparent 60%),
-    radial-gradient(60% 60% at 82% 96%, rgba(244, 244, 245, 0.045) 0%, transparent 62%),
-    radial-gradient(46% 40% at 0% 0%, rgba(254, 80, 13, 0.09) 0%, transparent 60%);
+    radial-gradient(48% 42% at 0% 0%, rgba(255, 90, 31, 0.13) 0%, transparent 60%),
+    radial-gradient(58% 62% at 8% 6%, rgba(228, 228, 231, 0.05) 0%, transparent 62%),
+    radial-gradient(52% 56% at 96% 0%, rgba(161, 161, 170, 0.04) 0%, transparent 60%),
+    radial-gradient(60% 60% at 82% 96%, rgba(244, 244, 245, 0.03) 0%, transparent 62%);
 
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.55), 0 18px 40px -32px rgba(0, 0, 0, 0.9);
-  --shadow-pop: 0 2px 6px rgba(0, 0, 0, 0.6), 0 32px 64px -32px rgba(0, 0, 0, 0.95);
-  --shadow-brand: 0 10px 28px -14px rgba(0, 0, 0, 0.72);
-  --shadow-brand-soft: 0 22px 48px -28px rgba(0, 0, 0, 0.62);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.6), 0 24px 48px -36px rgba(0, 0, 0, 0.9);
+  --shadow-pop: 0 2px 8px rgba(0, 0, 0, 0.65), 0 40px 80px -40px rgba(0, 0, 0, 0.95);
+  --shadow-brand: 0 12px 30px -16px rgba(255, 90, 31, 0.45);
+  --shadow-brand-soft: 0 24px 54px -30px rgba(255, 90, 31, 0.35);
 }
 
 @layer base {
@@ -465,56 +465,62 @@ html.dark {
 
 /* Permukaan */
 .dark .bg-white {
-  background-color: #111113;
+  background-color: #0f0f12;
 }
 .dark .bg-white\/85 {
-  background-color: rgba(9, 9, 11, 0.85);
+  background-color: rgba(8, 8, 10, 0.85);
 }
 .dark .bg-white\/60 {
-  background-color: rgba(17, 17, 19, 0.6);
+  background-color: rgba(16, 16, 18, 0.6);
 }
 .dark .bg-white\/70 {
-  background-color: rgba(17, 17, 19, 0.7);
+  background-color: rgba(16, 16, 18, 0.7);
 }
 .dark .bg-white\/80 {
-  background-color: rgba(17, 17, 19, 0.8);
+  background-color: rgba(16, 16, 18, 0.8);
 }
 .dark .bg-white\/95 {
-  background-color: rgba(17, 17, 19, 0.95);
+  background-color: rgba(16, 16, 18, 0.95);
 }
 .dark .bg-slate-50,
 .dark .bg-slate-50\/50,
 .dark .bg-slate-50\/60,
 .dark .bg-slate-50\/80,
 .dark .bg-slate-50\/95 {
-  background-color: #17171a;
+  background-color: #0b0b0d;
 }
 .dark .bg-slate-100,
 .dark .bg-slate-100\/80 {
-  background-color: #1f1f24;
+  background-color: #151518;
 }
 .dark .bg-slate-900 {
-  background-color: #2a2a30;
+  background-color: #232327;
 }
 .dark .bg-slate-200 {
-  background-color: #2f2f36;
+  background-color: #202024;
+}
+
+/* Permukaan bergaris: kilau halus di tepi atas agar terasa berlapis. */
+.dark .bg-white.border {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 /* Teks */
 .dark .text-slate-900 {
-  color: #fafafa;
+  color: #f7f7f8;
 }
 .dark .text-slate-800 {
-  color: #e4e4e7;
+  color: #ececef;
 }
 .dark .text-slate-700 {
-  color: #d4d4d8;
+  color: #d6d6db;
 }
 .dark .text-slate-600 {
-  color: #a1a1aa;
+  color: #b0b0b8;
 }
 .dark .text-slate-500 {
-  color: #8b8b94;
+  color: #909099;
 }
 .dark .text-slate-400 {
   color: #71717a;
@@ -526,28 +532,28 @@ html.dark {
 /* Garis & pemisah */
 .dark .border-slate-200,
 .dark .border-slate-200\/70 {
-  border-color: #27272a;
+  border-color: rgba(255, 255, 255, 0.08);
 }
 .dark .border-slate-100 {
-  border-color: #202024;
+  border-color: rgba(255, 255, 255, 0.055);
 }
 .dark .border-slate-300 {
-  border-color: #34343a;
+  border-color: rgba(255, 255, 255, 0.14);
 }
 .dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #202024;
+  border-color: rgba(255, 255, 255, 0.055);
 }
 .dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #27272a;
+  border-color: rgba(255, 255, 255, 0.08);
 }
 .dark .ring-slate-100 {
-  --tw-ring-color: #26262b;
+  --tw-ring-color: rgba(255, 255, 255, 0.07);
 }
 .dark .ring-slate-200 {
-  --tw-ring-color: #2f2f36;
+  --tw-ring-color: rgba(255, 255, 255, 0.1);
 }
 .dark .ring-offset-white {
-  --tw-ring-offset-color: #09090b;
+  --tw-ring-offset-color: #08080a;
 }
 
 /* Aksen brand (oranye hangat) */
@@ -556,31 +562,34 @@ html.dark {
 .dark .bg-brand-50\/50,
 .dark .bg-brand-50\/60,
 .dark .bg-brand-50\/70 {
-  background-color: rgba(254, 80, 13, 0.14);
+  background-color: rgba(255, 90, 31, 0.12);
 }
 .dark .bg-brand-100 {
-  background-color: rgba(254, 80, 13, 0.24);
+  background-color: rgba(255, 90, 31, 0.22);
+}
+.dark .text-brand-500 {
+  color: #ff8a5c;
 }
 .dark .text-brand-600,
 .dark .text-brand-700 {
-  color: #ff7333;
+  color: #ff8a5c;
 }
 .dark .text-brand-800 {
-  color: #ff9a6b;
+  color: #ffb08c;
 }
 .dark .text-brand-900 {
-  color: #ffc4a8;
+  color: #ffd0b8;
 }
 .dark .border-brand-100,
 .dark .border-brand-200 {
-  border-color: rgba(254, 80, 13, 0.38);
+  border-color: rgba(255, 90, 31, 0.35);
 }
 .dark .border-brand-500 {
-  border-color: #fe500d;
+  border-color: #ff5a1f;
 }
 .dark .ring-brand-100,
 .dark .ring-brand-200 {
-  --tw-ring-color: rgba(254, 80, 13, 0.32);
+  --tw-ring-color: rgba(255, 90, 31, 0.3);
 }
 
 /* Warna status (emerald / amber / rose / sky / indigo / violet) */
@@ -663,7 +672,7 @@ html.dark {
   border-color: #3f3f46;
 }
 .dark [class*='hover:bg-brand-50']:hover {
-  background-color: rgba(254, 80, 13, 0.2);
+  background-color: rgba(255, 90, 31, 0.18);
 }
 .dark [class*='hover:bg-rose-50']:hover,
 .dark [class*='hover:bg-rose-100']:hover {
@@ -673,19 +682,21 @@ html.dark {
 /* Komponen bersama (btn, input, card) */
 .dark .card {
   background-color: var(--surface);
-  border-color: var(--border);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 .dark .input {
-  background-color: #17171a;
-  border-color: #34343a;
-  color: #e4e4e7;
+  background-color: #141417;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #ececef;
 }
 .dark .input::placeholder {
   color: #71717a;
 }
 .dark .input:focus {
   border-color: var(--accent);
-  --tw-ring-color: rgba(254, 80, 13, 0.3);
+  --tw-ring-color: rgba(255, 90, 31, 0.28);
 }
 .dark .btn-primary {
   background-image: var(--gradient-brand);
@@ -695,9 +706,9 @@ html.dark {
   filter: brightness(1.08);
 }
 .dark .btn-secondary {
-  background-color: #17171a;
-  border-color: #34343a;
-  color: #d4d4d8;
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #d6d6db;
 }
 .dark .btn-secondary:hover {
   background-color: var(--accent-soft);

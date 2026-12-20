@@ -37,14 +37,14 @@ export default function Stepper({ current, onSelect, hasStudents, variant = 'bar
                   className={cn(
                     'group relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition',
                     disabled ? 'cursor-not-allowed opacity-40' : 'hover:bg-slate-100/70',
-                    active && 'bg-brand-50/70',
+                    active && 'bg-gradient-to-r from-brand-500/15 via-brand-500/5 to-transparent',
                   )}
                 >
                   <span
                     className={cn(
                       'relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] tabular-nums transition',
                       active
-                        ? 'border-transparent bg-[image:var(--gradient-brand)] text-[var(--on-accent)]'
+                        ? 'border-transparent bg-[image:var(--gradient-brand)] text-[var(--on-accent)] shadow-[0_0_18px_-2px_var(--accent)]'
                         : completed
                           ? 'border-transparent bg-emerald-500 text-white'
                           : 'border-slate-300 bg-[var(--bg)] text-slate-400',

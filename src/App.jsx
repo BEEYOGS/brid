@@ -672,7 +672,7 @@ export default function App() {
         <div className="flex items-start gap-6">
           <Stepper variant="rail" current={step} onSelect={goToStep} hasStudents={hasStudents} />
           <div className="min-w-0 flex-1">
-        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_372px]">
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
           <section className="min-w-0 space-y-4">
             <div className="border-b border-slate-200/80 pb-4">
               <div className="flex flex-wrap items-end justify-between gap-3">

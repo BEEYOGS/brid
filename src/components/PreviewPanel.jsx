@@ -24,9 +24,17 @@ export default function PreviewPanel({
 
   return (
     <aside className="space-y-3">
-      <GlowCard className="rounded-xl">
-        <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-soft">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
+      <GlowCard className="rounded-xl" intensity={0.45}>
+        <div className="relative overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-soft">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-56"
+            style={{
+              background:
+                'radial-gradient(60% 90% at 50% 0%, rgba(255, 90, 31, 0.10), transparent 70%)',
+            }}
+          />
+          <div className="relative flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
             <div className="flex items-center gap-2">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
@@ -70,7 +78,7 @@ export default function PreviewPanel({
               <span aria-hidden="true" className="absolute -bottom-1.5 -left-1.5 h-3 w-3 border-b border-l border-slate-300" />
               <span aria-hidden="true" className="absolute -bottom-1.5 -right-1.5 h-3 w-3 border-b border-r border-slate-300" />
               <div
-                className="relative overflow-hidden rounded-sm bg-slate-100 shadow-inner ring-1 ring-black/10"
+                className="relative overflow-hidden rounded-sm bg-slate-100 shadow-inner ring-1 ring-black/10 dark:ring-white/10"
                 style={{ aspectRatio: '1028 / 650' }}
               >
             {isFront ? (
