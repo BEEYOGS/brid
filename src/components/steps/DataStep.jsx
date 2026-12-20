@@ -758,7 +758,14 @@ export default function DataStep({
                   <span className="text-slate-300" aria-hidden="true">/</span>
                   <button
                     type="button"
-                    onClick={() => onSelectedIdsChange(new Set())}
+                    onClick={() => {
+                      const previous = new Set(selectedIds)
+                      onSelectedIdsChange(new Set())
+                      notify?.('Pilihan dikosongkan.', 'info', {
+                        label: 'Urungkan',
+                        onClick: () => onSelectedIdsChange(previous),
+                      })
+                    }}
                     className="font-medium text-slate-600 hover:text-rose-700 hover:underline"
                   >
                     Kosongkan

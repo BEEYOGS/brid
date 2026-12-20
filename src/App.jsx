@@ -216,14 +216,17 @@ export default function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id))
   }, [])
 
-  const notify = useCallback((message, type = 'info') => {
+  const notify = useCallback((message, type = 'info', action = null) => {
     if (!message) return
     toastIdRef.current += 1
     const id = toastIdRef.current
-    setToasts((prev) => [...prev.slice(-3), { id, type, message }])
-    window.setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id))
-    }, 4800)
+    setToasts((prev) => [...prev.slice(-3), { id, type, message, action }])
+    window.setTimeout(
+      () => {
+        setToasts((prev) => prev.filter((t) => t.id !== id))
+      },
+      action ? 7000 : 4800,
+    )
   }, [])
 
   // Gambar template (default atau unggahan)
@@ -323,9 +326,35 @@ export default function App() {
         return
       }
       setStep(next)
+      if (typeof window !== 'undefined') {
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+      }
     },
     [hasStudents, notify],
   )
+
+  // Pintasan lain: ? panduan, Alt ←/→ pindah langkah
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      const el = event.target
+      const typing =
+        el instanceof HTMLElement && Boolean(el.closest('input, textarea, select, [contenteditable="true"]'))
+      if (typing) return
+      if (event.key === '?') {
+        event.preventDefault()
+        setHelpOpen((open) => !open)
+      } else if (event.altKey && event.key === 'ArrowRight') {
+        event.preventDefault()
+        goToStep(step + 1)
+      } else if (event.altKey && event.key === 'ArrowLeft') {
+        event.preventDefault()
+        goToStep(step - 1)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [goToStep, step])
 
   // ============ Handler tata letak & preset ============
   const handleLayoutChange = useCallback((next) => {
@@ -405,12 +434,16 @@ export default function App() {
   const handleRemoveTemplate = useCallback(
     (side) => {
       if (side !== 'back') return
+      const removed = templates.back
       setTemplates((prev) => ({ ...prev, back: null }))
       setExportCfg((prev) => ({ ...prev, includeBack: false }))
       setPreviewSide('front')
-      notify('Template sisi belakang dihapus. Cetak bolak-balik dinonaktifkan.', 'info')
+      notify('Template sisi belakang dihapus. Cetak bolak-balik dinonaktifkan.', 'info', {
+        label: 'Urungkan',
+        onClick: () => setTemplates((prev) => (prev.back ? prev : { ...prev, back: removed })),
+      })
     },
-    [notify],
+    [templates.back, notify],
   )
 
   // ============ Handler Excel ============
@@ -843,17 +876,29 @@ export default function App() {
                 style.box,
               )}
             >
-              <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', style.icon)} />
+              <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', style.icon)} aria-hidden="true" />
               <span className="min-w-0 flex-1 break-words text-xs font-medium leading-relaxed text-slate-700">
                 {toast.message}
               </span>
+              {toast.action && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    toast.action.onClick?.()
+                    dismissToast(toast.id)
+                  }}
+                  className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-brand-700 transition hover:bg-brand-50"
+                >
+                  {toast.action.label}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 className="-mr-1 shrink-0 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
                 aria-label="Tutup notifikasi"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           )

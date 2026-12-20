@@ -63,6 +63,27 @@ export default function HelpModal({ open, onClose }) {
           ))}
         </ol>
 
+        <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+          <p className="label-caps">Pintasan keyboard</p>
+          <dl className="mt-2 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-600">
+            {[
+              ['Ctrl/⌘ K', 'Command palette'],
+              ['Alt ← / →', 'Langkah sebelumnya / berikutnya'],
+              ['?', 'Buka / tutup panduan'],
+              ['Esc', 'Tutup dialog'],
+            ].map(([key, description]) => (
+              <div key={key} className="contents">
+                <dt>
+                  <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-500">
+                    {key}
+                  </kbd>
+                </dt>
+                <dd>{description}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
         <div className="rounded-lg border border-amber-200/70 bg-amber-50/50 p-3.5 text-[11px] leading-relaxed text-amber-900">
           <p className="font-semibold">Catatan penting</p>
           <ul className="mt-1 list-disc space-y-1 pl-4">
