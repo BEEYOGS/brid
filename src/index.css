@@ -176,6 +176,15 @@ html.dark {
   input[type='range'] {
     accent-color: var(--accent);
   }
+  /* Cegah delay double-tap zoom pada kontrol interaktif. */
+  button,
+  a,
+  label,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
 }
 
 @layer components {

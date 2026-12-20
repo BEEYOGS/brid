@@ -84,6 +84,8 @@ export default function DataStep({
   const [excelDrag, setExcelDrag] = useState(false)
   const [folderDrag, setFolderDrag] = useState(false)
   const [folderReading, setFolderReading] = useState(false)
+  // Tabel bisa berisi 150+ baris: render bertahap agar DOM tetap ringan.
+  const [rowLimit, setRowLimit] = useState(80)
 
   const excelInputRef = useRef(null)
   const folderInputRef = useRef(null)
@@ -140,6 +142,10 @@ export default function DataStep({
   const headerCheckboxRef = useIndeterminateCheckbox(allFilteredSelected, filteredSelectedCount > 0)
 
   const filtersActive = Boolean(search.trim()) || prodiFilter !== 'all' || statusFilter !== 'all'
+
+  useEffect(() => {
+    setRowLimit(80)
+  }, [search, prodiFilter, statusFilter, students.length])
 
   useEffect(() => {
     if (!mappingComplete) setMappingOpen(true)
@@ -655,6 +661,9 @@ export default function DataStep({
                   <input
                     ref={searchInputRef}
                     type="text"
+                    name="search"
+                    autoComplete="off"
+                    spellCheck={false}
                     defaultValue={search}
                     onChange={(event) => handleSearchInput(event.target.value)}
                     placeholder="Cari nama, NIM, atau prodi…"
@@ -746,7 +755,15 @@ export default function DataStep({
               </div>
             </div>
 
-            <div className="max-h-[600px] overflow-auto">
+            <div
+              className="max-h-[600px] overflow-auto"
+              onScroll={(event) => {
+                const el = event.currentTarget
+                if (el.scrollTop + el.clientHeight >= el.scrollHeight - 240) {
+                  setRowLimit((limit) => Math.min(filtered.length, limit + 80))
+                }
+              }}
+            >
               <table className="w-full min-w-[700px] border-collapse text-left text-sm">
                 <thead className="sticky top-0 z-10 bg-slate-50/95 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500 backdrop-blur">
                   <tr className="border-b border-slate-200">
@@ -792,7 +809,8 @@ export default function DataStep({
                       </td>
                     </tr>
                   ) : (
-                    filtered.map((student) => {
+                    <>
+                    {filtered.slice(0, rowLimit).map((student) => {
                       const isPreview = student.id === previewStudentId
                       const isChecked = selectedIds.has(student.id)
                       return (
@@ -846,6 +864,8 @@ export default function DataStep({
                                 <PhotoPreviewImage
                                   photo={student.photo}
                                   alt=""
+                                  width={40}
+                                  height={52}
                                   className="h-full w-full object-cover object-top"
                                   fallbackClassName="h-full w-full text-slate-300"
                                 />
@@ -901,7 +921,21 @@ export default function DataStep({
                           </td>
                         </tr>
                       )
-                    })
+                    })}
+                    {filtered.length > rowLimit && (
+                      <tr>
+                        <td colSpan={5} className="px-4 py-3 text-center">
+                          <button
+                            type="button"
+                            onClick={() => setRowLimit((limit) => Math.min(filtered.length, limit + 80))}
+                            className="btn-outline btn-sm"
+                          >
+                            Muat {Math.min(80, filtered.length - rowLimit)} baris lagi ({filtered.length - rowLimit} tersisa)
+                          </button>
+                        </td>
+                      </tr>
+                    )}
+                    </>
                   )}
                 </tbody>
               </table>

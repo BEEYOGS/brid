@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { STATUS_META } from '../lib/constants'
 import { clamp, cn, normalizeHexColor, round } from '../lib/utils'
+import { useDialogFocus } from '../hooks/useDialogFocus'
 
 export function NumInput({
   label,
@@ -129,6 +130,8 @@ export function ColorInput({ label, value, onChange, presets, className, compact
         />
         <input
           type="text"
+          name="hexColor"
+          autoComplete="off"
           value={text}
           spellCheck={false}
           onFocus={() => setFocused(true)}
@@ -263,35 +266,36 @@ export function StatusBadge({ status, size = 'sm', short = false }) {
   )
 }
 
-export function Modal({ open, onClose, title, subtitle, icon, children, footer, maxWidth = 'max-w-2xl' }) {
+export function Modal({ open, onClose, title, subtitle, icon, children, footer, maxWidth = 'max-w-2xl', initialFocus }) {
+  const dialogRef = useRef(null)
+  const titleId = useId()
+  useDialogFocus(open, dialogRef, onClose, { initialSelector: initialFocus })
+
   useEffect(() => {
     if (!open) return undefined
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose?.()
-    }
-    document.addEventListener('keydown', onKeyDown)
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
-      document.removeEventListener('keydown', onKeyDown)
       document.body.style.overflow = previous
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className={cn(
-          'relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-xl bg-white shadow-pop ring-1 ring-black/5 sm:rounded-xl',
+          'relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-xl bg-white shadow-pop outline-none ring-1 ring-black/5 sm:rounded-xl',
           maxWidth,
         )}
       >
         <div className="flex items-start gap-3 border-b border-slate-100 px-5 py-4">
           {icon && <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-700">{icon}</div>}
           <div className="min-w-0 flex-1">
-            <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">{title}</h2>
+            <h2 id={titleId} className="text-[15px] font-semibold tracking-tight text-slate-900">{title}</h2>
             {subtitle && <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{subtitle}</p>}
           </div>
           <button
@@ -304,7 +308,11 @@ export function Modal({ open, onClose, title, subtitle, icon, children, footer, 
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-auto overscroll-contain px-5 py-4">{children}</div>
-        {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-3">{footer}</div>}
+        {footer && (
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   )

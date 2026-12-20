@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CornerDownLeft, Search } from 'lucide-react'
+import { useDialogFocus } from '../hooks/useDialogFocus'
 import { cn } from '../lib/utils'
 
 /**
@@ -9,14 +10,13 @@ import { cn } from '../lib/utils'
 export default function CommandPalette({ open, onClose, commands }) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
-  const inputRef = useRef(null)
+  const panelRef = useRef(null)
+  useDialogFocus(open, panelRef, onClose, { initialSelector: 'input[role="combobox"]' })
 
   useEffect(() => {
-    if (!open) return undefined
+    if (!open) return
     setQuery('')
     setActive(0)
-    const timer = setTimeout(() => inputRef.current?.focus(), 20)
-    return () => clearTimeout(timer)
   }, [open])
 
   const filtered = useMemo(() => {
@@ -62,12 +62,16 @@ export default function CommandPalette({ open, onClose, commands }) {
       aria-label="Command palette"
     >
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
-      <div className="relative w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 bg-white shadow-pop">
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        className="relative w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 bg-white shadow-pop outline-none"
+      >
         <div className="flex items-center gap-2.5 border-b border-slate-100 px-3.5">
           <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
           <input
-            ref={inputRef}
             value={query}
+            name="commandSearch"
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={onKeyDown}
             placeholder="Cari perintah…"

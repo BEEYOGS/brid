@@ -325,6 +325,9 @@ export default function ExportStep({
               <input
                 id="batchName"
                 type="text"
+                name="batchName"
+                autoComplete="off"
+                spellCheck={false}
                 value={exportCfg.batchName}
                 onChange={(event) => updateCfg({ batchName: event.target.value })}
                 placeholder="KTM_ANGKATAN_2026"
