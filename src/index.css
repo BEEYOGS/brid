@@ -175,6 +175,16 @@ html.dark {
   }
   input[type='range'] {
     accent-color: var(--accent);
+    min-height: 1.5rem;
+  }
+  /* Target sentuh lebih nyaman untuk checkbox/radio kecil di tabel. */
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 1rem;
+    height: 1rem;
+    min-width: 1rem;
+    min-height: 1rem;
+    cursor: pointer;
   }
   /* Cegah delay double-tap zoom pada kontrol interaktif. */
   button,
@@ -217,10 +227,10 @@ html.dark {
   }
 
   .btn {
-    @apply relative inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent px-3.5 text-[13px] font-medium leading-none transition-[background-color,border-color,color,box-shadow,transform] duration-150 disabled:pointer-events-none disabled:opacity-45;
+    @apply relative inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent px-4 text-[13px] font-medium leading-none transition-[background-color,border-color,color,box-shadow,transform] duration-150 disabled:pointer-events-none disabled:opacity-45;
   }
   .btn-sm {
-    @apply h-8 px-2.5 text-xs;
+    @apply h-9 px-3 text-xs;
   }
   .btn-lg {
     @apply h-11 px-5 text-sm;

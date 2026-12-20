@@ -257,7 +257,7 @@ export function StatusBadge({ status, size = 'sm', short = false }) {
       className={cn(
         'inline-flex items-center gap-1.5 whitespace-nowrap font-medium',
         tone?.text,
-        size === 'xs' ? 'text-[10px]' : 'text-[11px]',
+        size === 'xs' ? 'text-[11px]' : 'text-xs',
       )}
     >
       <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', tone?.dot)} aria-hidden="true" />

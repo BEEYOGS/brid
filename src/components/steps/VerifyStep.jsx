@@ -293,16 +293,16 @@ export default function VerifyStep({
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            {modeCard('fast', Zap, 'Mode Cepat', 'Flood fill cerdas + matting tepi untuk latar studio polos.', 'Instan')}
-            {modeCard('ai', Sparkles, 'Mode AI', 'Deep learning ISNet — tepi rambut paling rapi. Disarankan untuk hasil cetak.', 'Model ±40 MB')}
+            {modeCard('fast', Zap, 'Mode Cepat', 'Hapus latar polos dengan cepat. Bekerja offline, cocok untuk pratinjau.', 'Instan')}
+            {modeCard('ai', Sparkles, 'Mode AI', 'Hasil terbaik untuk rambut dan tepi foto. Model diunduh sekali, butuh internet.', 'Model ±40 MB')}
           </div>
 
           {isAi ? (
             <div className="mt-3 flex items-start gap-2 rounded-lg border border-brand-200/70 bg-brand-50/40 p-3 text-[11px] leading-relaxed text-brand-900">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden="true" />
               <span>
-                Mode AI berjalan di browser dan mengunduh model sekali saat pertama dipakai (butuh internet). Hasil tepi rambut paling
-                bersih — disarankan untuk ekspor final. Kecepatan otomatis memakai WebGPU bila tersedia.
+                Mode AI memakai model ISNet di browser. Model diunduh sekali saat pertama dipakai (butuh internet), lalu berjalan
+                cepat — WebGPU bila tersedia. Gunakan untuk hasil final.
               </span>
             </div>
           ) : (
@@ -331,7 +331,7 @@ export default function VerifyStep({
                 <span>Tinggi</span>
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
-                Naikkan bila masih ada sisa latar; turunkan bila bagian foto (rambut/baju) ikut terhapus.
+                Geser ke kanan bila masih ada sisa latar; ke kiri bila rambut atau baju ikut terhapus.
               </p>
             </div>
           )}
