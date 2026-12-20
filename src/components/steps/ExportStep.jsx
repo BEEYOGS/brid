@@ -219,28 +219,28 @@ export default function ExportStep({
     <div className="space-y-4">
       {/* Progress / error / result */}
       {busy && (
-        <div className="rounded-xl border border-brand-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+            <div className="icon-chip h-10 w-10">
               <ShuffleLoader count={4} size={7} rounded={2} blockClassName="bg-brand-600" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-3">
-                <p className="truncate text-sm font-bold text-slate-900">{progress.title}</p>
-                <span className="shrink-0 font-mono text-sm font-extrabold tabular-nums text-brand-700">{progress.percent}%</span>
+                <p className="truncate text-sm font-semibold text-slate-900">{progress.title}</p>
+                <span className="shrink-0 font-mono text-sm font-semibold tabular-nums text-brand-700">{progress.percent}%</span>
               </div>
               <p className="mt-0.5 truncate text-[11px] text-slate-500">{progress.detail || 'Mohon tunggu…'}</p>
-              <ProgressBar value={progress.percent} className="mt-2.5 h-2.5" />
-              <p className="mt-1.5 text-[10px] text-slate-400">
-                Jangan tutup tab ini selama proses berlangsung. Kartu diproses satu per satu agar hemat memori.
-                {photoCfg.mode === 'ai' ? ' Mode AI membutuhkan waktu lebih lama per kartu.' : ''}
+              <ProgressBar value={progress.percent} className="mt-2.5 h-1.5" />
+              <p className="mt-1.5 font-mono text-[9px] uppercase tracking-wider text-slate-400">
+                Jangan tutup tab ini selama proses berlangsung · kartu diproses satu per satu agar hemat memori
+                {photoCfg.mode === 'ai' ? ' · mode AI lebih lama per kartu' : ''}
               </p>
             </div>
             <button
               type="button"
               onClick={handleCancel}
               disabled={progress.cancelling}
-              className="shrink-0 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
+              className="btn btn-sm shrink-0 border border-rose-200 bg-white text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
             >
               {progress.cancelling ? 'Membatalkan…' : 'Batalkan'}
             </button>
@@ -250,33 +250,33 @@ export default function ExportStep({
 
       {!busy && progress.error && (
         <div className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-rose-900">Ekspor gagal</p>
+            <p className="text-sm font-semibold text-rose-900">Ekspor gagal</p>
             <p className="mt-0.5 break-words text-xs leading-relaxed text-rose-700">{progress.error}</p>
           </div>
           <button
             type="button"
             onClick={() => setProgress(INITIAL_PROGRESS)}
-            className="shrink-0 rounded-lg p-1 text-rose-500 transition hover:bg-rose-100"
+            className="shrink-0 rounded-md p-1 text-rose-500 transition hover:bg-rose-100"
             aria-label="Tutup pesan error"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       )}
 
       {!busy && result && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-sm">
-            <CheckCircle2 className="h-5 w-5" />
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-emerald-200/70 bg-emerald-50/50 p-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
+            <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-emerald-900">
+            <p className="text-sm font-semibold text-emerald-900">
               {result.kind === 'single' ? 'Gambar berhasil diunduh' : 'Ekspor berhasil — file sudah diunduh'}
             </p>
             <p className="mt-0.5 break-all font-mono text-[11px] text-emerald-800">{result.fileName}</p>
-            <p className="mt-0.5 text-[11px] text-emerald-700">
+            <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-emerald-700">
               {formatBytes(result.size)} · {formatNumber(result.pages)} halaman · {formatNumber(result.cards)} kartu
               {result.innerName ? ` · PDF di dalam ZIP: ${result.innerName}` : ''}
             </p>
@@ -284,7 +284,7 @@ export default function ExportStep({
           <button
             type="button"
             onClick={() => setResult(null)}
-            className="shrink-0 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
+            className="btn-ghost btn-sm shrink-0"
           >
             Tutup
           </button>
@@ -292,34 +292,23 @@ export default function ExportStep({
       )}
 
       {/* Settings summary */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold tracking-tight text-slate-900">Pengaturan &amp; Ringkasan Ekspor</h3>
+            <h3 className="text-sm font-semibold tracking-tight text-slate-900">Pengaturan &amp; Ringkasan Ekspor</h3>
             <p className="mt-0.5 text-[11px] text-slate-500">
               Semua kartu dirender 1028 × 650 px (300 PPI) lalu dikonversi ke ukuran cetak 87 × 55 mm.
             </p>
           </div>
-          <div className="hidden flex-wrap items-center gap-1.5 text-[10px] font-semibold sm:flex">
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-emerald-700 ring-1 ring-inset ring-emerald-600/15">
-              <CheckCircle2 className="h-3 w-3" /> Template depan
+          <div className="hidden flex-wrap items-center gap-3 font-mono text-[9px] uppercase tracking-wider sm:flex">
+            <span className="inline-flex items-center gap-1 text-emerald-600">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" /> Depan
             </span>
-            <span
-              className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2 py-1 ring-1 ring-inset',
-                hasBack ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/15' : 'bg-amber-50 text-amber-700 ring-amber-600/15',
-              )}
-            >
-              {hasBack ? <CheckCircle2 className="h-3 w-3" /> : <AlertCircle className="h-3 w-3" />}
-              Template belakang
+            <span className={cn('inline-flex items-center gap-1', hasBack ? 'text-emerald-600' : 'text-amber-600')}>
+              <span className={cn('h-1.5 w-1.5 rounded-full', hasBack ? 'bg-emerald-500' : 'bg-amber-500')} aria-hidden="true" /> Belakang
             </span>
-            <span
-              className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2 py-1 ring-1 ring-inset',
-                fontsReady ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/15' : 'bg-slate-50 text-slate-600 ring-slate-200',
-              )}
-            >
-              <CheckCircle2 className="h-3 w-3" /> Font siap
+            <span className={cn('inline-flex items-center gap-1', fontsReady ? 'text-emerald-600' : 'text-slate-500')}>
+              <span className={cn('h-1.5 w-1.5 rounded-full', fontsReady ? 'bg-emerald-500' : 'bg-slate-400')} aria-hidden="true" /> Font
             </span>
           </div>
         </div>
@@ -374,24 +363,24 @@ export default function ExportStep({
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <div className="rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-inset ring-slate-100">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Dipilih</p>
-            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-slate-900">{formatNumber(selectedStudents.length)}</p>
+        <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-4">
+          <div className="bg-white px-3 py-2.5">
+            <p className="label-caps !text-[9px]">Dipilih</p>
+            <p className="mt-1 font-mono text-lg font-semibold tabular-nums leading-none text-slate-900">{formatNumber(selectedStudents.length)}</p>
           </div>
-          <div className="rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-inset ring-slate-100">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Akan diekspor</p>
-            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-slate-900">{formatNumber(cards.length)}</p>
+          <div className="bg-white px-3 py-2.5">
+            <p className="label-caps !text-[9px]">Akan diekspor</p>
+            <p className="mt-1 font-mono text-lg font-semibold tabular-nums leading-none text-slate-900">{formatNumber(cards.length)}</p>
           </div>
-          <div className={cn('rounded-xl px-3 py-2.5 ring-1 ring-inset', selectedMissing > 0 ? 'bg-amber-50 ring-amber-100' : 'bg-slate-50 ring-slate-100')}>
-            <p className={cn('text-[10px] font-semibold uppercase tracking-wider', selectedMissing > 0 ? 'text-amber-600' : 'text-slate-400')}>Tanpa foto</p>
-            <p className={cn('mt-0.5 text-lg font-extrabold tabular-nums', selectedMissing > 0 ? 'text-amber-700' : 'text-slate-900')}>
+          <div className="bg-white px-3 py-2.5">
+            <p className={cn('label-caps !text-[9px]', selectedMissing > 0 && '!text-amber-600')}>Tanpa foto</p>
+            <p className={cn('mt-1 font-mono text-lg font-semibold tabular-nums leading-none', selectedMissing > 0 ? 'text-amber-600' : 'text-slate-900')}>
               {formatNumber(selectedMissing)}
             </p>
           </div>
-          <div className="rounded-xl bg-brand-50/70 px-3 py-2.5 ring-1 ring-inset ring-brand-100">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-500">Halaman PDF</p>
-            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-brand-800">{formatNumber(pageCount)}</p>
+          <div className="bg-white px-3 py-2.5">
+            <p className="label-caps !text-[9px]">Halaman PDF</p>
+            <p className="mt-1 font-mono text-lg font-semibold tabular-nums leading-none text-brand-700">{formatNumber(pageCount)}</p>
           </div>
         </div>
 
@@ -437,7 +426,7 @@ export default function ExportStep({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-lg font-semibold tracking-tight text-slate-900">PDF Multi-Halaman 300 PPI</h2>
-                <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700 ring-1 ring-inset ring-brand-100">
+                <span className="tag-mono border-brand-200 bg-brand-50 text-brand-700">
                   Utama
                 </span>
               </div>
@@ -445,11 +434,11 @@ export default function ExportStep({
                 Satu mahasiswa = satu halaman PDF berukuran <strong className="text-slate-800">87 × 55 mm</strong>, dirender dari kanvas 300 PPI.
                 File PDF dikemas dalam satu <strong className="text-slate-800">.ZIP</strong> siap kirim ke percetakan.
               </p>
-              <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium">
-                <span className="rounded-md bg-slate-100 px-2 py-1 text-slate-600 ring-1 ring-inset ring-slate-200">{cards.length} kartu</span>
-                <span className="rounded-md bg-slate-100 px-2 py-1 text-slate-600 ring-1 ring-inset ring-slate-200">{pageCount} halaman</span>
-                <span className="rounded-md bg-slate-100 px-2 py-1 text-slate-600 ring-1 ring-inset ring-slate-200">JPEG 0.95</span>
-                <span className="rounded-md bg-slate-100 px-2 py-1 text-slate-600 ring-1 ring-inset ring-slate-200">
+              <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] uppercase tracking-wider">
+                <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-1 text-slate-600">{cards.length} kartu</span>
+                <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-1 text-slate-600">{pageCount} halaman</span>
+                <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-1 text-slate-600">JPEG 0.95</span>
+                <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-1 text-slate-600">
                   {includeBack ? 'Depan + belakang' : 'Sisi depan'}
                 </span>
               </div>
@@ -485,46 +474,46 @@ export default function ExportStep({
       {/* Secondary exports */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* Single */}
-        <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-              <ImageIcon className="h-4 w-4" />
+            <div className="icon-chip h-8 w-8">
+              <ImageIcon className="h-4 w-4" aria-hidden="true" />
             </div>
-            <h3 className="text-sm font-bold text-slate-900">Kartu Tunggal</h3>
+            <h3 className="text-sm font-semibold text-slate-900">Kartu Tunggal</h3>
           </div>
           <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
             Untuk cetak satuan atau revisi cepat. Hasil 1028 × 650 px dengan metadata 300 PPI.
           </p>
-          <div className="mt-3 rounded-lg bg-slate-50 px-2.5 py-2 text-[11px] text-slate-600 ring-1 ring-inset ring-slate-100">
-            Kartu terpilih: <span className="font-semibold text-slate-800">{previewStudent?.nama || '—'}</span>
+          <div className="mt-3 rounded-md bg-slate-50 px-2.5 py-2 font-mono text-[10px] uppercase tracking-wider text-slate-500 ring-1 ring-inset ring-slate-100">
+            Kartu: <span className="normal-case text-slate-700">{previewStudent?.nama || '—'}</span>
           </div>
           <div className="mt-3 flex items-center gap-2 pt-1">
             <button
               type="button"
               onClick={() => handleSingle('png')}
               disabled={busy || !previewStudent || previewStudent.isSample}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-700 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-tint btn-sm flex-1"
             >
-              <Download className="h-3.5 w-3.5" /> PNG
+              <Download className="h-3.5 w-3.5" aria-hidden="true" /> PNG
             </button>
             <button
               type="button"
               onClick={() => handleSingle('jpg')}
               disabled={busy || !previewStudent || previewStudent.isSample}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-outline btn-sm flex-1"
             >
-              <Download className="h-3.5 w-3.5" /> JPG
+              <Download className="h-3.5 w-3.5" aria-hidden="true" /> JPG
             </button>
           </div>
         </div>
 
         {/* Batch PNG */}
-        <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
-              <Images className="h-4 w-4" />
+            <div className="icon-chip h-8 w-8">
+              <Images className="h-4 w-4" aria-hidden="true" />
             </div>
-            <h3 className="text-sm font-bold text-slate-900">Semua PNG (.ZIP)</h3>
+            <h3 className="text-sm font-semibold text-slate-900">Semua PNG (.ZIP)</h3>
           </div>
           <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
             {cards.length} file PNG 300 PPI dalam ZIP. Nama file: <span className="font-mono text-[10px] text-slate-600">NIM_NAMA_PRODI.png</span>.
@@ -534,20 +523,24 @@ export default function ExportStep({
             type="button"
             onClick={handleBatchPng}
             disabled={busy || noCards}
-            className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-sky-200 hover:bg-sky-50 hover:text-sky-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-outline btn-sm mt-auto"
           >
-            {busy && progress.kind === 'png-zip' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+            {busy && progress.kind === 'png-zip' ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
             Download ZIP PNG
           </button>
         </div>
 
         {/* Sheet A4/F4 */}
-        <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
-              <Printer className="h-4 w-4" />
+            <div className="icon-chip h-8 w-8">
+              <Printer className="h-4 w-4" aria-hidden="true" />
             </div>
-            <h3 className="text-sm font-bold text-slate-900">Lembar Cetak A4 / F4</h3>
+            <h3 className="text-sm font-semibold text-slate-900">Lembar Cetak A4 / F4</h3>
           </div>
           <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
             Susunan 2 × 4 (8 kartu per lembar) lengkap dengan garis potong. Sisi depan saja.
@@ -575,16 +568,20 @@ export default function ExportStep({
             type="button"
             onClick={handleSheetPdf}
             disabled={busy || noCards}
-            className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-outline btn-sm mt-auto"
           >
-            {busy && progress.kind === 'sheet-pdf' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+            {busy && progress.kind === 'sheet-pdf' ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
             Download Lembar PDF
           </button>
         </div>
       </div>
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white/70 px-4 py-3 text-[11px] leading-relaxed text-slate-500">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+      <div className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-white/70 px-4 py-3 text-[11px] leading-relaxed text-slate-500">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
         <span>
           <strong className="text-slate-700">Tips:</strong> semua file tersimpan otomatis ke folder <em>Download</em> browser Anda. Untuk
           hasil cetak terbaik, cetak PDF pada ukuran aktual (100%) tanpa <em>fit to page</em> dan gunakan kertas PVC / kertas ID card pada

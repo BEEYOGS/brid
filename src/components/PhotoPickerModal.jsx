@@ -58,18 +58,18 @@ export default function PhotoPickerModal({ open, onClose, student, photos, onSel
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-60"
+            className="btn-outline btn-sm"
           >
-            <Upload className="h-3.5 w-3.5" />
+            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             {uploading ? 'Mengunggah…' : 'Upload Manual'}
           </button>
-          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
+          <input ref={fileRef} type="file" accept="image/*" className="hidden" aria-label="Upload foto manual" onChange={handleUpload} />
         </div>
       </div>
 
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">
         <span>
-          {filtered.length} dari {photos.length} foto di folder &amp; upload manual
+          {filtered.length} / {photos.length} foto · folder &amp; manual
         </span>
         {student?.status === 'manual' && (
           <button
@@ -78,20 +78,20 @@ export default function PhotoPickerModal({ open, onClose, student, photos, onSel
               onSelect?.(null)
               onClose?.()
             }}
-            className="inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:underline"
+            className="inline-flex items-center gap-1.5 font-medium normal-case text-brand-700 hover:underline"
           >
-            <RefreshCw className="h-3 w-3" />
+            <RefreshCw className="h-3 w-3" aria-hidden="true" />
             Kembalikan ke pencocokan otomatis
           </button>
         )}
       </div>
 
       {photos.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-xs text-slate-500">
+        <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-xs text-slate-500">
           Belum ada foto. Pilih folder foto mahasiswa di Langkah 2, atau upload manual di sini.
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-xs text-slate-500">
+        <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-xs text-slate-500">
           Tidak ada file foto yang cocok dengan &ldquo;{search}&rdquo;.
         </div>
       ) : (
@@ -107,8 +107,8 @@ export default function PhotoPickerModal({ open, onClose, student, photos, onSel
                   onClose?.()
                 }}
                 className={cn(
-                  'group overflow-hidden rounded-xl border bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md',
-                  active ? 'border-brand-600 ring-2 ring-brand-200' : 'border-slate-200 hover:border-slate-300',
+                  'group overflow-hidden rounded-lg border bg-white text-left transition hover:-translate-y-0.5 hover:shadow-sm',
+                  active ? 'border-brand-500 ring-1 ring-brand-300' : 'border-slate-200 hover:border-slate-300',
                 )}
                 title={photo.name}
               >
@@ -120,18 +120,18 @@ export default function PhotoPickerModal({ open, onClose, student, photos, onSel
                     fallbackClassName="h-full w-full text-slate-300"
                   />
                   {photo.source === 'manual' && (
-                    <span className="absolute left-1.5 top-1.5 rounded bg-sky-600/90 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                    <span className="absolute left-1.5 top-1.5 rounded bg-slate-900/80 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-white">
                       Manual
                     </span>
                   )}
                   {active && (
-                    <span className="absolute right-1.5 top-1.5 rounded-full bg-brand-700 px-1.5 py-0.5 text-[9px] font-bold text-white shadow">
+                    <span className="absolute right-1.5 top-1.5 rounded bg-brand-600 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-white shadow">
                       Dipakai
                     </span>
                   )}
                 </div>
                 <div className="px-2 py-1.5">
-                  <p className="line-clamp-2 text-[11px] font-semibold leading-snug text-slate-700">{photo.base}</p>
+                  <p className="line-clamp-2 text-[11px] font-medium leading-snug text-slate-700">{photo.base}</p>
                 </div>
               </button>
             )

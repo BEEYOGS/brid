@@ -21,7 +21,6 @@ import {
 } from 'lucide-react'
 import PhotoPickerModal from '../PhotoPickerModal'
 import PhotoPreviewImage from '../PhotoPreviewImage'
-import { BorderBeam } from '../magic/BorderBeam'
 import { EmptyHint, StatusBadge, useIndeterminateCheckbox } from '../ui'
 import {
   countStatuses,
@@ -249,7 +248,7 @@ export default function DataStep({
         {/* Excel */}
         <div
           className={cn(
-            'rounded-xl border bg-white p-4 shadow-sm transition',
+            'relative overflow-hidden rounded-xl border bg-white p-4 transition',
             excelDrag ? 'border-brand-400 ring-2 ring-brand-100' : 'border-slate-200',
           )}
           onDragOver={(event) => {
@@ -262,15 +261,15 @@ export default function DataStep({
           onDrop={handleExcelDrop}
         >
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/10">
-              <FileSpreadsheet className="h-5 w-5" />
+            <div className="icon-chip">
+              <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-sm font-bold tracking-tight text-slate-900">Data Mahasiswa</h2>
+                <h2 className="text-sm font-semibold tracking-tight text-slate-900">Data Mahasiswa</h2>
                 {excel && (
-                  <span className="badge bg-emerald-50 text-[10px] text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                    <CheckCircle2 className="h-3 w-3" /> Terbaca
+                  <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-emerald-600">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" /> Terbaca
                   </span>
                 )}
               </div>
@@ -280,14 +279,14 @@ export default function DataStep({
               </p>
 
               {excel ? (
-                <div className="mt-3 rounded-xl bg-slate-50 p-3 ring-1 ring-inset ring-slate-100">
+                <div className="mt-3 rounded-lg bg-slate-50 p-3 ring-1 ring-inset ring-slate-100">
                   <div className="flex items-start gap-2">
-                    <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-slate-800" title={excel.fileName}>
+                      <p className="truncate text-xs font-medium text-slate-800" title={excel.fileName}>
                         {excel.fileName}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-slate-500">
+                      <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-500">
                         {formatNumber(parsedStudents.length)} mahasiswa · {sheet?.headers?.length || 0} kolom
                       </p>
                       {groupSummary.extra.length > 0 && (
@@ -300,10 +299,11 @@ export default function DataStep({
                   </div>
                   {excel.sheets.length > 1 && (
                     <div className="mt-2.5 flex items-center gap-2">
-                      <span className="text-[11px] font-semibold text-slate-500">Sheet</span>
+                      <span className="label-caps !mb-0">Sheet</span>
                       <select
                         value={sheetIndex}
                         onChange={(event) => onSheetChange(Number(event.target.value))}
+                        aria-label="Pilih sheet Excel"
                         className="input py-1 text-xs"
                       >
                         {excel.sheets.map((s, index) => (
@@ -321,21 +321,23 @@ export default function DataStep({
                 <button
                   type="button"
                   onClick={() => excelInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-800"
+                  className="btn-primary btn-sm"
                 >
-                  <Upload className="h-3.5 w-3.5" />
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                   {excel ? 'Ganti File' : 'Pilih File Excel'}
                 </button>
                 <button
                   type="button"
                   onClick={onLoadSampleExcel}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-brand-200 hover:bg-brand-50/50 hover:text-brand-700"
+                  className="btn-outline btn-sm"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-brand-600" />
+                  <Sparkles className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
                   Muat data contoh
                 </button>
               </div>
-              <p className="mt-2 text-[10px] text-slate-400">Tarik &amp; lepas file Excel ke kartu ini juga bisa.</p>
+              <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                Tarik &amp; lepas file Excel ke kartu ini juga bisa
+              </p>
             </div>
           </div>
           <input
@@ -354,7 +356,7 @@ export default function DataStep({
         {/* Folder foto */}
         <div
           className={cn(
-            'relative overflow-hidden rounded-xl border bg-white p-4 shadow-sm transition',
+            'relative overflow-hidden rounded-xl border bg-white p-4 transition',
             folderDrag ? 'border-brand-400 ring-2 ring-brand-100' : 'border-slate-200',
           )}
           onDragOver={(event) => {
@@ -364,36 +366,35 @@ export default function DataStep({
           onDragLeave={() => setFolderDrag(false)}
           onDrop={handleFolderDrop}
         >
-          {folderLoaded && <BorderBeam duration={10} />}
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-600/10">
-              <FolderOpen className="h-5 w-5" />
+            <div className="icon-chip">
+              <FolderOpen className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-sm font-bold tracking-tight text-slate-900">Folder Foto</h2>
+                <h2 className="text-sm font-semibold tracking-tight text-slate-900">Folder Foto</h2>
                 {folderLoaded && (
-                  <span className="badge bg-emerald-50 text-[10px] text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                    <CheckCircle2 className="h-3 w-3" /> {folder.photos.length} foto
+                  <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-emerald-600">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" /> {folder.photos.length} foto
                   </span>
                 )}
               </div>
               <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
                 Pilih folder berisi foto mahasiswa di PC Anda (mis.{' '}
-                <span className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[10px] font-semibold text-slate-700">data foto</span> atau{' '}
-                <span className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[10px] font-semibold text-slate-700">data mahasiswa</span>). Semua foto
+                <span className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[10px] font-medium text-slate-700">data foto</span> atau{' '}
+                <span className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[10px] font-medium text-slate-700">data mahasiswa</span>). Semua foto
                 di dalamnya dicocokkan otomatis berdasarkan nama.
               </p>
 
               {folderLoaded ? (
-                <div className="mt-3 rounded-xl bg-slate-50 p-3 ring-1 ring-inset ring-slate-100">
+                <div className="mt-3 rounded-lg bg-slate-50 p-3 ring-1 ring-inset ring-slate-100">
                   <div className="flex items-start gap-2">
-                    <Folder className="mt-0.5 h-4 w-4 shrink-0 fill-amber-100 text-amber-500" />
+                    <Folder className="mt-0.5 h-4 w-4 shrink-0 fill-amber-100 text-amber-500" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-slate-800" title={folder.name}>
+                      <p className="truncate text-xs font-medium text-slate-800" title={folder.name}>
                         {folder.name || 'data foto'}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-slate-500">
+                      <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-500">
                         {folder.photos.length} file gambar · JPG, PNG, WEBP, TIFF
                       </p>
                       <p className="mt-1 truncate text-[10px] text-slate-400" title={folder.photos.slice(0, 4).map((p) => p.name).join(', ')}>
@@ -411,9 +412,13 @@ export default function DataStep({
                     type="button"
                     onClick={handlePickFolderClick}
                     disabled={folderReading}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-60"
+                    className="btn-primary btn-sm"
                   >
-                    {folderReading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FolderOpen className="h-3.5 w-3.5" />}
+                    {folderReading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
                     {folderReading ? 'Membaca folder…' : folderLoaded ? 'Ganti Folder' : 'Pilih Folder'}
                   </button>
                 )}
@@ -421,12 +426,9 @@ export default function DataStep({
                   type="button"
                   onClick={() => folderInputRef.current?.click()}
                   disabled={folderReading}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60',
-                    !supportsFs && 'border-brand-200 bg-brand-50/50 text-brand-700',
-                  )}
+                  className={cn('btn-outline btn-sm', !supportsFs && 'border-brand-200 bg-brand-50/50 text-brand-700')}
                 >
-                  <Folder className="h-3.5 w-3.5" />
+                  <Folder className="h-3.5 w-3.5" aria-hidden="true" />
                   {supportsFs ? 'Input folder (fallback)' : 'Pilih Folder Foto'}
                 </button>
                 <input
@@ -441,12 +443,13 @@ export default function DataStep({
                   multiple
                   accept="image/*"
                   className="hidden"
+                  aria-label="Pilih folder foto"
                   onChange={handleFolderFileInput}
                 />
               </div>
-              <p className="mt-2 flex items-center gap-1 text-[10px] text-slate-400">
-                <Info className="h-3 w-3" />
-                Bisa juga tarik &amp; lepas folder ke kartu ini. Foto tetap di PC Anda.
+              <p className="mt-2 flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                <Info className="h-3 w-3" aria-hidden="true" />
+                Bisa juga tarik &amp; lepas folder ke kartu ini
               </p>
               {!supportsFs && (
                 <p className="mt-1.5 text-[10px] leading-relaxed text-amber-600">
@@ -460,27 +463,27 @@ export default function DataStep({
 
       {/* ============ MAPPING ============ */}
       {excel && sheet && (
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white">
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
-                <Settings2 className="h-4 w-4" />
+              <div className="icon-chip h-8 w-8">
+                <Settings2 className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm font-bold text-slate-900">Pemetaan Kolom Excel</h3>
+                  <h3 className="text-sm font-semibold text-slate-900">Pemetaan Kolom Excel</h3>
                   {mappingComplete ? (
-                    <span className="badge bg-emerald-50 text-[10px] text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                      <CheckCircle2 className="h-3 w-3" /> Terdeteksi otomatis
+                    <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-emerald-600">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" /> Otomatis
                     </span>
                   ) : (
-                    <span className="badge bg-rose-50 text-[10px] text-rose-700 ring-1 ring-inset ring-rose-600/20">
-                      <AlertCircle className="h-3 w-3" /> Lengkapi kolom wajib
+                    <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-rose-600">
+                      <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden="true" /> Lengkapi kolom wajib
                     </span>
                   )}
                 </div>
                 {!mappingOpen && mappingComplete && (
-                  <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                  <p className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-wider text-slate-400">
                     NAMA ← {mapping.name} · NIM ← {mapping.nim} · PRODI ← {mapping.prodi}
                     {mapping.jk ? ` · JK ← ${mapping.jk}` : ''}
                   </p>
@@ -490,10 +493,14 @@ export default function DataStep({
             <button
               type="button"
               onClick={() => setMappingOpen((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+              className="btn-ghost btn-sm"
+              aria-expanded={mappingOpen || !mappingComplete}
             >
               {mappingOpen || !mappingComplete ? 'Tutup' : 'Ubah pemetaan'}
-              <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', (mappingOpen || !mappingComplete) && 'rotate-180')} />
+              <ChevronDown
+                className={cn('h-3.5 w-3.5 transition-transform', (mappingOpen || !mappingComplete) && 'rotate-180')}
+                aria-hidden="true"
+              />
             </button>
           </div>
           {(mappingOpen || !mappingComplete) && (
@@ -556,11 +563,11 @@ export default function DataStep({
               text: 'Sistem mencocokkan nama (exact → sebagian → fuzzy), mengganti latar foto jadi merah, lalu siap diekspor 300 PPI.',
             },
           ].map((item) => (
-            <div key={item.title} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-                <item.icon className="h-4 w-4" />
+            <div key={item.title} className="rounded-xl border border-slate-200 bg-white p-4">
+              <div className="icon-chip">
+                <item.icon className="h-4 w-4" aria-hidden="true" />
               </div>
-              <h3 className="mt-3 text-sm font-bold text-slate-900">{item.title}</h3>
+              <h3 className="mt-3 text-sm font-semibold text-slate-900">{item.title}</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-500">{item.text}</p>
             </div>
           ))}
@@ -584,50 +591,53 @@ export default function DataStep({
       {excel && mappingComplete && students.length > 0 && (
         <>
           {/* Stats */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Mahasiswa</span>
-                <Users className="h-4 w-4 text-slate-400" />
-              </div>
-              <p className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">{formatNumber(matchStats.total)}</p>
-              <p className="mt-0.5 truncate text-[11px] text-slate-500">
-                {groupSummary.extra.length
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
+            {[
+              {
+                label: 'Total',
+                value: matchStats.total,
+                note: groupSummary.extra.length
                   ? `${groupSummary.main} utama + ${groupSummary.extra.reduce((acc, g) => acc + g.count, 0)} lainnya`
-                  : 'Siap diproses'}
-              </p>
-            </div>
-            <div className="rounded-xl border border-emerald-200/70 bg-white p-3.5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">Cocok</span>
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                  : 'Siap diproses',
+              },
+              {
+                label: 'Cocok',
+                value: matchStats.exact + matchStats.manual,
+                note: `${matchStats.exact} otomatis${matchStats.manual ? ` · ${matchStats.manual} manual` : ''}`,
+                tone: 'text-emerald-600',
+                dot: 'bg-emerald-500',
+              },
+              {
+                label: 'Perlu cek',
+                value: matchStats.review,
+                note: 'Sebagian / fuzzy / duplikat',
+                tone: 'text-amber-600',
+                dot: 'bg-amber-500',
+              },
+              {
+                label: 'Tidak ditemukan',
+                value: matchStats.missing,
+                note: 'Pilih foto manual di tabel',
+                tone: 'text-rose-600',
+                dot: 'bg-rose-500',
+              },
+            ].map((item) => (
+              <div key={item.label} className="bg-white p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="label-caps !text-[10px]">{item.label}</span>
+                  {item.dot && <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', item.dot)} aria-hidden="true" />}
+                </div>
+                <p className={cn('mt-1.5 font-mono text-2xl font-semibold tabular-nums tracking-tight', item.tone || 'text-slate-900')}>
+                  {formatNumber(item.value)}
+                </p>
+                <p className="mt-0.5 truncate text-[10px] text-slate-400">{item.note}</p>
               </div>
-              <p className="mt-1 text-2xl font-extrabold tracking-tight text-emerald-700">{formatNumber(matchStats.exact + matchStats.manual)}</p>
-              <p className="mt-0.5 truncate text-[11px] text-slate-500">
-                {matchStats.exact} otomatis{matchStats.manual ? ` · ${matchStats.manual} manual` : ''}
-              </p>
-            </div>
-            <div className="rounded-xl border border-amber-200/70 bg-white p-3.5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-600">Perlu Cek</span>
-                <AlertCircle className="h-4 w-4 text-amber-500" />
-              </div>
-              <p className="mt-1 text-2xl font-extrabold tracking-tight text-amber-600">{formatNumber(matchStats.review)}</p>
-              <p className="mt-0.5 truncate text-[11px] text-slate-500">Sebagian / fuzzy / duplikat</p>
-            </div>
-            <div className="rounded-xl border border-rose-200/70 bg-white p-3.5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-600">Tidak Ditemukan</span>
-                <XCircle className="h-4 w-4 text-rose-500" />
-              </div>
-              <p className="mt-1 text-2xl font-extrabold tracking-tight text-rose-600">{formatNumber(matchStats.missing)}</p>
-              <p className="mt-0.5 truncate text-[11px] text-slate-500">Pilih foto manual di tabel</p>
-            </div>
+            ))}
           </div>
 
           {matchStats.missing > 0 && folderLoaded && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-amber-800">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <div className="flex items-start gap-2.5 rounded-lg border border-amber-200/70 bg-amber-50/50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-800">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
                 <strong>{matchStats.missing} mahasiswa belum memiliki foto.</strong> Klik tombol <em>Pilih Foto</em> pada barisnya untuk memilih
                 dari folder atau upload manual, atau biarkan placeholder saat ekspor.
@@ -636,7 +646,7 @@ export default function DataStep({
           )}
 
           {/* Table card */}
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div className="space-y-3 border-b border-slate-100 p-4">
               <div className="flex flex-wrap items-center gap-2.5">
                 <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
@@ -681,10 +691,10 @@ export default function DataStep({
                         type="button"
                         onClick={() => setStatusFilter(chip.key)}
                         className={cn(
-                          'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition',
+                          'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[10px] uppercase tracking-wider transition',
                           active
-                            ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
-                            : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50',
+                            ? 'border-transparent bg-slate-900 text-white'
+                            : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50',
                         )}
                       >
                         <span className={cn('h-1.5 w-1.5 rounded-full', active ? 'bg-white/80' : chip.dot)} />
@@ -698,46 +708,46 @@ export default function DataStep({
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <div className="flex flex-wrap items-center gap-2 text-slate-500">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-brand-700" />
-                    {selectedCount} dari {students.length} mahasiswa dipilih
+                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                    <span className="h-1.5 w-1.5 rounded-full bg-brand-600" aria-hidden="true" />
+                    {selectedCount} dari {students.length} dipilih
                   </span>
-                  <span className="text-slate-300">·</span>
+                  <span className="text-slate-300" aria-hidden="true">/</span>
                   <button
                     type="button"
                     onClick={() => onSelectedIdsChange(new Set(filtered.map((s) => s.id)))}
                     disabled={!filtered.length}
-                    className="font-semibold text-brand-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-300 disabled:no-underline"
+                    className="font-medium text-brand-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-300 disabled:no-underline"
                     title="Hanya ekspor mahasiswa yang tampil pada filter saat ini"
                   >
-                    Pilih hanya hasil filter
+                    Pilih hasil filter
                   </button>
-                  <span className="text-slate-300">·</span>
+                  <span className="text-slate-300" aria-hidden="true">/</span>
                   <button
                     type="button"
                     onClick={() => onSelectedIdsChange(new Set(students.map((s) => s.id)))}
-                    className="font-semibold text-slate-600 hover:text-brand-700 hover:underline"
+                    className="font-medium text-slate-600 hover:text-brand-700 hover:underline"
                   >
                     Pilih semua
                   </button>
-                  <span className="text-slate-300">·</span>
+                  <span className="text-slate-300" aria-hidden="true">/</span>
                   <button
                     type="button"
                     onClick={() => onSelectedIdsChange(new Set())}
-                    className="font-semibold text-slate-600 hover:text-rose-700 hover:underline"
+                    className="font-medium text-slate-600 hover:text-rose-700 hover:underline"
                   >
                     Kosongkan
                   </button>
                 </div>
-                <span className="text-slate-400">
-                  Menampilkan {filtered.length} dari {students.length} baris
+                <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                  {filtered.length} / {students.length} baris
                 </span>
               </div>
             </div>
 
             <div className="max-h-[600px] overflow-auto">
               <table className="w-full min-w-[700px] border-collapse text-left text-sm">
-                <thead className="sticky top-0 z-10 bg-slate-50/95 text-[10px] uppercase tracking-wider text-slate-500 backdrop-blur">
+                <thead className="sticky top-0 z-10 bg-slate-50/95 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500 backdrop-blur">
                   <tr className="border-b border-slate-200">
                     <th className="w-10 px-3 py-2.5">
                       <input
@@ -750,10 +760,10 @@ export default function DataStep({
                         aria-label="Pilih semua baris yang tampil"
                       />
                     </th>
-                    <th className="px-2 py-2.5 font-bold">Mahasiswa</th>
-                    <th className="w-[60px] px-2 py-2.5 text-center font-bold">Foto</th>
-                    <th className="px-2 py-2.5 font-bold">Status Pencocokan</th>
-                    <th className="w-[118px] px-3 py-2.5 text-right font-bold">Aksi</th>
+                    <th className="px-2 py-2.5 font-medium">Mahasiswa</th>
+                    <th className="w-[60px] px-2 py-2.5 text-center font-medium">Foto</th>
+                    <th className="px-2 py-2.5 font-medium">Status</th>
+                    <th className="w-[118px] px-3 py-2.5 text-right font-medium">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -790,7 +800,7 @@ export default function DataStep({
                           onClick={() => onSelectPreview(student.id)}
                           className={cn(
                             'cursor-pointer transition-colors',
-                            isPreview ? 'bg-brand-50/60' : 'hover:bg-slate-50/80',
+                            isPreview ? 'bg-brand-50/40' : 'hover:bg-slate-50/80',
                           )}
                         >
                           <td className={cn('px-3 py-2.5 align-top', isPreview ? 'border-l-2 border-brand-600' : 'border-l-2 border-transparent')}>
@@ -816,7 +826,7 @@ export default function DataStep({
                               <span className="text-[13px] font-semibold leading-snug text-slate-900">{student.nama || '(Tanpa Nama)'}</span>
                               {student.group && (
                                 <span
-                                  className="badge shrink-0 bg-amber-50 px-1.5 py-0 text-[9px] text-amber-700 ring-1 ring-inset ring-amber-600/20"
+                                  className="inline-flex shrink-0 items-center rounded border border-amber-200 bg-amber-50 px-1 py-0 font-mono text-[9px] uppercase tracking-wide text-amber-700"
                                   title={student.group}
                                 >
                                   {/cetak ulang/i.test(student.group) ? 'Cetak Ulang' : student.group}
@@ -825,7 +835,7 @@ export default function DataStep({
                             </div>
                             <p className="mt-0.5 truncate text-[11px] text-slate-500">
                               <span className="font-mono">{student.nim || '—'}</span>
-                              <span className="mx-1 text-slate-300">·</span>
+                              <span className="mx-1 text-slate-300" aria-hidden="true">/</span>
                               {student.prodi || '—'}
                             </p>
                           </td>
@@ -878,13 +888,13 @@ export default function DataStep({
                                 setPickerStudentId(student.id)
                               }}
                               className={cn(
-                                'inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold transition',
+                                'inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-medium transition',
                                 student.photo
-                                  ? 'border border-slate-200 bg-white text-slate-600 shadow-sm hover:border-brand-200 hover:text-brand-700'
+                                  ? 'border border-slate-200 bg-white text-slate-600 hover:border-brand-200 hover:text-brand-700'
                                   : 'border border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100',
                               )}
                             >
-                              {student.photo ? <Camera className="h-3 w-3" /> : <ImagePlus className="h-3 w-3" />}
+                              {student.photo ? <Camera className="h-3 w-3" aria-hidden="true" /> : <ImagePlus className="h-3 w-3" aria-hidden="true" />}
                               {student.photo ? 'Ganti' : 'Pilih Foto'}
                             </button>
                           </td>
@@ -896,22 +906,22 @@ export default function DataStep({
               </table>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[11px] text-slate-500">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.12em] text-slate-500">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" /> Cocok otomatis (exact)
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" /> Cocok otomatis
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-sky-500" /> Manual
+                  <span className="h-1.5 w-1.5 rounded-full bg-sky-500" aria-hidden="true" /> Manual
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-amber-500" /> Perlu cek (sebagian / fuzzy / duplikat)
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" /> Perlu cek
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-rose-500" /> Tidak ditemukan
+                  <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden="true" /> Tidak ditemukan
                 </span>
               </div>
-              <span className="hidden sm:inline">Klik baris untuk pratinjau</span>
+              <span className="hidden normal-case tracking-normal sm:inline">Klik baris untuk pratinjau</span>
             </div>
           </div>
         </>

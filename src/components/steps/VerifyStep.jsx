@@ -245,26 +245,34 @@ export default function VerifyStep({
       <button
         type="button"
         onClick={() => onPhotoCfgChange({ ...photoCfg, mode })}
+        aria-pressed={active}
         className={cn(
-          'relative flex h-full flex-col rounded-xl border p-3 text-left transition',
+          'relative flex h-full flex-col rounded-lg border p-3 text-left transition',
           active
-            ? 'border-brand-500 bg-brand-50/50 ring-2 ring-brand-100'
+            ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-200'
             : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60',
         )}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className={cn('flex h-8 w-8 items-center justify-center rounded-lg', active ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-500')}>
-            <Icon className="h-4 w-4" />
+          <span
+            className={cn(
+              'flex h-8 w-8 items-center justify-center rounded-md',
+              active ? 'bg-[var(--accent-soft)] text-[var(--accent-on-soft)]' : 'bg-slate-100 text-slate-500',
+            )}
+          >
+            <Icon className="h-4 w-4" aria-hidden="true" />
           </span>
           {active ? (
-            <CheckCircle2 className="h-4 w-4 text-brand-700" />
+            <span className="inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-wider text-brand-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-600" aria-hidden="true" /> Aktif
+            </span>
           ) : (
-            <span className="text-[10px] font-semibold text-slate-400">{badge}</span>
+            <span className="font-mono text-[9px] uppercase tracking-wider text-slate-400">{badge}</span>
           )}
         </div>
-        <span className="mt-2 text-sm font-bold text-slate-900">{title}</span>
+        <span className="mt-2 text-sm font-semibold text-slate-900">{title}</span>
         <span className="mt-0.5 text-[11px] leading-relaxed text-slate-500">{description}</span>
-        {active && badge && <span className="mt-1.5 text-[10px] font-semibold text-brand-700">{badge}</span>}
+        {active && badge && <span className="mt-1.5 font-mono text-[9px] uppercase tracking-wider text-brand-700">{badge}</span>}
       </button>
     )
   }
@@ -273,14 +281,14 @@ export default function VerifyStep({
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Mode & tolerance */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="mb-3 flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-              <Sparkles className="h-4 w-4" />
+            <div className="icon-chip">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Hapus Latar &amp; Ganti Merah</h3>
-              <p className="text-[11px] text-slate-500">Pilih metode pemotongan latar foto</p>
+              <h3 className="text-sm font-semibold text-slate-900">Hapus Latar &amp; Ganti Merah</h3>
+              <p className="label-caps !text-[10px]">Pilih metode pemotongan latar foto</p>
             </div>
           </div>
 
@@ -290,8 +298,8 @@ export default function VerifyStep({
           </div>
 
           {isAi ? (
-            <div className="mt-3 flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-[11px] leading-relaxed text-sky-800">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <div className="mt-3 flex items-start gap-2 rounded-lg border border-brand-200/70 bg-brand-50/40 p-3 text-[11px] leading-relaxed text-brand-900">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden="true" />
               <span>
                 Mode AI berjalan di browser dan mengunduh model sekali saat pertama dipakai (butuh internet). Hasil tepi rambut paling
                 bersih — disarankan untuk ekspor final. Kecepatan otomatis memakai WebGPU bila tersedia.
@@ -300,10 +308,10 @@ export default function VerifyStep({
           ) : (
             <div className={cn('mt-4', isAi && 'opacity-50')}>
               <div className="mb-1.5 flex items-center justify-between">
-                <label htmlFor="tolerance" className="text-xs font-semibold text-slate-700">
+                <label htmlFor="tolerance" className="text-xs font-medium text-slate-700">
                   Toleransi hapus latar
                 </label>
-                <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-700">
+                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-slate-700">
                   {Math.round(photoCfg.tolerance)}%
                 </span>
               </div>
@@ -316,9 +324,9 @@ export default function VerifyStep({
                 value={photoCfg.tolerance}
                 disabled={isAi}
                 onChange={(event) => onPhotoCfgChange({ ...photoCfg, tolerance: Number(event.target.value) })}
-                className="h-2 w-full cursor-pointer accent-brand-700"
+                className="h-1.5 w-full cursor-pointer accent-brand-600"
               />
-              <div className="mt-1 flex justify-between text-[10px] text-slate-400">
+              <div className="mt-1 flex justify-between font-mono text-[9px] uppercase tracking-wider text-slate-400">
                 <span>Rendah</span>
                 <span>Tinggi</span>
               </div>
@@ -329,9 +337,9 @@ export default function VerifyStep({
           )}
 
           {previewCutoutState?.error && (
-            <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-[11px] leading-relaxed text-rose-700">
+            <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-[11px] leading-relaxed text-rose-700">
               <div className="flex items-start gap-2">
-                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="min-w-0 flex-1 break-words">{previewCutoutState.error}</span>
               </div>
               <button
@@ -339,21 +347,21 @@ export default function VerifyStep({
                 onClick={() => previewCutoutState.reload?.()}
                 className="mt-1.5 inline-flex items-center gap-1.5 font-semibold text-rose-800 hover:underline"
               >
-                <RefreshCw className="h-3 w-3" /> Coba lagi
+                <RefreshCw className="h-3 w-3" aria-hidden="true" /> Coba lagi
               </button>
             </div>
           )}
         </div>
 
         {/* Color & crop */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="mb-3 flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-              <Palette className="h-4 w-4" />
+            <div className="icon-chip">
+              <Palette className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Warna Latar &amp; Posisi Kepala</h3>
-              <p className="text-[11px] text-slate-500">Default merah maroon #9E2226</p>
+              <h3 className="text-sm font-semibold text-slate-900">Warna Latar &amp; Posisi Kepala</h3>
+              <p className="label-caps !text-[10px]">Default merah maroon #9E2226</p>
             </div>
           </div>
 
@@ -365,10 +373,11 @@ export default function VerifyStep({
                   key={preset.value}
                   type="button"
                   onClick={() => onPhotoCfgChange({ ...photoCfg, bgColor: preset.value })}
+                  aria-pressed={active}
                   className={cn(
-                    'flex items-center gap-2 rounded-lg border px-2 py-2 text-left text-[11px] font-semibold transition',
+                    'flex items-center gap-2 rounded-md border px-2 py-2 text-left text-[11px] font-medium transition',
                     active
-                      ? 'border-brand-500 bg-brand-50/60 text-brand-800 ring-1 ring-brand-200'
+                      ? 'border-brand-500 bg-brand-50/50 text-brand-800'
                       : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50',
                   )}
                   title={`${preset.name} ${preset.value}`}
@@ -376,6 +385,7 @@ export default function VerifyStep({
                   <span
                     className="h-4 w-4 shrink-0 rounded-full ring-1 ring-inset ring-black/15"
                     style={{ backgroundColor: preset.value }}
+                    aria-hidden="true"
                   />
                   <span className="truncate">{preset.name}</span>
                 </button>
@@ -390,18 +400,18 @@ export default function VerifyStep({
               onChange={(value) => onPhotoCfgChange({ ...photoCfg, bgColor: value })}
               className="flex-1"
             />
-            <div className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500 ring-1 ring-inset ring-slate-100">
+            <div className="rounded-md bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500 ring-1 ring-inset ring-slate-100">
               Warna latar diterapkan di belakang foto — bukan pada template.
             </div>
           </div>
 
           <div className="mt-4 border-t border-slate-100 pt-3">
             <div className="mb-1.5 flex items-center justify-between">
-              <label htmlFor="cropY" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                <Crop className="h-3.5 w-3.5 text-slate-400" />
+              <label htmlFor="cropY" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                <Crop className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
                 Posisi kepala di kotak foto
               </label>
-              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-700">
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-slate-700">
                 {Math.round(photoCfg.cropY * 100)}%
               </span>
             </div>
@@ -413,9 +423,9 @@ export default function VerifyStep({
               step={1}
               value={Math.round(photoCfg.cropY * 100)}
               onChange={(event) => onPhotoCfgChange({ ...photoCfg, cropY: Number(event.target.value) / 100 })}
-              className="h-2 w-full cursor-pointer accent-brand-700"
+              className="h-1.5 w-full cursor-pointer accent-brand-600"
             />
-            <div className="mt-1 flex justify-between text-[10px] text-slate-400">
+            <div className="mt-1 flex justify-between font-mono text-[9px] uppercase tracking-wider text-slate-400">
               <span>Atas (kepala aman)</span>
               <span>Bawah</span>
             </div>
@@ -428,40 +438,40 @@ export default function VerifyStep({
       </div>
 
       {/* Verification grid */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-100 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold tracking-tight text-slate-900">Lembar Verifikasi Kartu</h3>
+              <h3 className="text-sm font-semibold tracking-tight text-slate-900">Lembar Verifikasi Kartu</h3>
               <p className="mt-0.5 text-[11px] text-slate-500">
                 Klik kartu mana pun untuk melihat versi besar di panel pratinjau (kanan).
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {isAi ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-700">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Mode AI — pratinjau per kartu
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-600">
+                  <Sparkles className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+                  Mode AI · per kartu
                 </span>
               ) : renderState.running ? (
-                <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
+                <span className="inline-flex items-center gap-2 rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-brand-700">
                   <ShuffleLoader count={4} size={7} rounded={2} blockClassName="bg-brand-600" />
-                  Merender {renderState.done} / {renderState.total} kartu
+                  Merender {renderState.done} / {renderState.total}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  {formatNumber(renderState.done || students.length)} kartu dirender
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-emerald-700">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  {formatNumber(renderState.done || students.length)} dirender
                 </span>
               )}
               {!isAi && (
                 <button
                   type="button"
                   onClick={() => setReloadNonce((n) => n + 1)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50"
+                  className="btn-outline btn-sm"
                   title="Render ulang semua pratinjau"
                 >
-                  <RefreshCw className={cn('h-3.5 w-3.5', renderState.running && 'animate-spin')} />
+                  <RefreshCw className={cn('h-3.5 w-3.5', renderState.running && 'animate-spin')} aria-hidden="true" />
                   Render Ulang
                 </button>
               )}
@@ -470,13 +480,13 @@ export default function VerifyStep({
 
           {!isAi && renderState.running && (
             <div className="mt-3">
-              <ProgressBar value={renderPercent} />
+              <ProgressBar value={renderPercent} className="h-1" />
             </div>
           )}
 
           {isAi && (
-            <div className="mt-3 flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50/60 p-3 text-[11px] leading-relaxed text-sky-800">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <div className="mt-3 flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-600">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
               <span>
                 Thumbnail semua kartu dinonaktifkan pada Mode AI agar tidak memperlambat browser. Klik kartu untuk memeriksa hasil AI satu
                 per satu di pratinjau. Saat ekspor batch, setiap kartu tetap diproses dengan AI secara otomatis.
@@ -492,11 +502,12 @@ export default function VerifyStep({
                   key={item.key}
                   type="button"
                   onClick={() => setFilter(item.key)}
+                  aria-pressed={active}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition',
+                    'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[10px] uppercase tracking-wider transition',
                     active
-                      ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50',
+                      ? 'border-transparent bg-slate-900 text-white'
+                      : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50',
                   )}
                 >
                   {item.label}

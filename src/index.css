@@ -173,52 +173,105 @@ html.dark {
     border: none;
     border-radius: 4px;
   }
+  input[type='range'] {
+    accent-color: var(--accent);
+  }
 }
 
 @layer components {
+  .shell {
+    @apply mx-auto w-full max-w-[1600px] px-4 lg:px-6;
+  }
+
+  /* Tipografi Geist: label mono kapital, judul rapat, paragraf tenang. */
+  .label-caps {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.16em] tabular-nums text-slate-500;
+  }
+  .display-2 {
+    @apply font-sans text-[clamp(1.9rem,1rem+3.1vw,3.25rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-slate-900;
+    text-wrap: balance;
+  }
+  .display-3 {
+    @apply font-sans text-[clamp(1.375rem,1rem+1.2vw,1.9rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-slate-900;
+    text-wrap: balance;
+  }
+  .lede {
+    @apply text-[clamp(0.95rem,0.9rem+0.2vw,1.0625rem)] leading-relaxed text-slate-500;
+  }
+
   .card {
     @apply rounded-xl border border-slate-200 bg-white;
-    box-shadow: var(--shadow-soft);
   }
+  .card-pop {
+    @apply card;
+    box-shadow: var(--shadow-pop);
+  }
+
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+    @apply relative inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent px-3.5 text-[13px] font-medium leading-none transition-[background-color,border-color,color,box-shadow,transform] duration-150 disabled:pointer-events-none disabled:opacity-45;
+  }
+  .btn-sm {
+    @apply h-8 px-2.5 text-xs;
+  }
+  .btn-lg {
+    @apply h-11 px-5 text-sm;
   }
   .btn-primary {
-    @apply btn border border-transparent text-white;
+    @apply btn font-semibold text-[var(--on-accent)];
     background-image: var(--gradient-brand);
     box-shadow: var(--shadow-brand);
   }
   .btn-primary:hover {
-    filter: brightness(1.06);
-    transform: translateY(-1px);
+    background-image: none;
+    background-color: var(--accent-hover);
     box-shadow: var(--shadow-brand-soft);
   }
   .btn-primary:active {
-    transform: translateY(0);
+    transform: scale(0.98);
   }
-  .btn-secondary {
-    @apply btn border border-slate-200 bg-white text-slate-700 hover:border-slate-300;
+  .btn-outline {
+    @apply btn border-slate-300 bg-transparent text-slate-700;
   }
-  .btn-secondary:hover {
+  .btn-outline:hover {
     background-color: var(--accent-soft);
     border-color: var(--accent);
     color: var(--accent-on-soft);
   }
+  .btn-tint {
+    @apply btn font-semibold;
+    background-color: var(--accent-soft);
+    color: var(--accent-on-soft);
+  }
+  .btn-tint:hover {
+    background-color: color-mix(in srgb, var(--accent) 18%, transparent);
+  }
   .btn-ghost {
-    @apply btn border border-transparent text-slate-600;
+    @apply btn text-slate-600;
   }
   .btn-ghost:hover {
     background-color: var(--accent-soft);
     color: var(--accent-on-soft);
   }
+
   .input {
     @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400;
   }
   .label {
-    @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500;
+    @apply mb-1 block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500;
   }
   .badge {
     @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+  .tag-mono {
+    @apply inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-500;
+  }
+  .icon-chip {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600;
+  }
+  .icon-chip-accent {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg;
+    background-color: var(--accent-soft);
+    color: var(--accent-on-soft);
   }
 }
 
@@ -479,6 +532,7 @@ html.dark {
 
 /* Aksen brand (oranye hangat) */
 .dark .bg-brand-50,
+.dark .bg-brand-50\/40,
 .dark .bg-brand-50\/50,
 .dark .bg-brand-50\/60,
 .dark .bg-brand-50\/70 {

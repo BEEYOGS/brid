@@ -1,11 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import {
-  AlertCircle,
   Check,
-  CheckCircle2,
   Sparkles,
   X,
-  XCircle,
 } from 'lucide-react'
 import { STATUS_META } from '../lib/constants'
 import { clamp, cn, normalizeHexColor, round } from '../lib/utils'
@@ -246,22 +243,21 @@ export function StatusBadge({ status, size = 'sm', short = false }) {
     }
     return null
   }
-  const colorClasses = {
-    emerald: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-    amber: 'bg-amber-50 text-amber-800 ring-amber-600/25',
-    rose: 'bg-rose-50 text-rose-700 ring-rose-600/20',
-    sky: 'bg-sky-50 text-sky-700 ring-sky-600/20',
+  const tone = {
+    emerald: { dot: 'bg-emerald-500', text: 'text-emerald-700' },
+    amber: { dot: 'bg-amber-500', text: 'text-amber-700' },
+    rose: { dot: 'bg-rose-500', text: 'text-rose-700' },
+    sky: { dot: 'bg-sky-500', text: 'text-sky-700' },
   }[meta.color]
-  const Icon = status === 'exact' || status === 'manual' ? CheckCircle2 : status === 'review' ? AlertCircle : XCircle
   return (
     <span
       className={cn(
-        'badge whitespace-nowrap ring-1 ring-inset',
-        colorClasses,
-        size === 'xs' ? 'px-1.5 py-0 text-[10px]' : 'px-2 py-0.5 text-[11px]',
+        'inline-flex items-center gap-1.5 whitespace-nowrap font-medium',
+        tone?.text,
+        size === 'xs' ? 'text-[10px]' : 'text-[11px]',
       )}
     >
-      <Icon className={size === 'xs' ? 'h-3 w-3' : 'h-3.5 w-3.5'} aria-hidden="true" />
+      <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', tone?.dot)} aria-hidden="true" />
       {short ? meta.short : meta.label}
     </span>
   )
@@ -293,9 +289,9 @@ export function Modal({ open, onClose, title, subtitle, icon, children, footer, 
         )}
       >
         <div className="flex items-start gap-3 border-b border-slate-100 px-5 py-4">
-          {icon && <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-700">{icon}</div>}
+          {icon && <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-700">{icon}</div>}
           <div className="min-w-0 flex-1">
-            <h2 className="text-base font-semibold tracking-tight text-slate-900">{title}</h2>
+            <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">{title}</h2>
             {subtitle && <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{subtitle}</p>}
           </div>
           <button

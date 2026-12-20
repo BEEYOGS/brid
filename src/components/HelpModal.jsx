@@ -49,20 +49,22 @@ export default function HelpModal({ open, onClose }) {
       }
     >
       <div className="space-y-4">
-        {STEPS.map((item) => (
-          <div key={item.title} className="flex items-start gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-              <item.icon className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-sm font-bold text-slate-900">{item.title}</h3>
-              <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{item.text}</p>
-            </div>
-          </div>
-        ))}
+        <ol className="space-y-4">
+          {STEPS.map((item, index) => (
+            <li key={item.title} className="flex items-start gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white font-mono text-[10px] tabular-nums text-slate-500">
+                0{index + 1}
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-slate-900">{item.title.replace(/^\d+\.\s*/, '')}</h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{item.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
 
-        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-[11px] leading-relaxed text-amber-900">
-          <p className="font-bold">Catatan penting</p>
+        <div className="rounded-lg border border-amber-200/70 bg-amber-50/50 p-3.5 text-[11px] leading-relaxed text-amber-900">
+          <p className="font-semibold">Catatan penting</p>
           <ul className="mt-1 list-disc space-y-1 pl-4">
             <li>
               Label <span className="font-mono">NAMA :</span>, <span className="font-mono">PRODI :</span>, dan{' '}
@@ -81,8 +83,8 @@ export default function HelpModal({ open, onClose }) {
           </ul>
         </div>
 
-        <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3.5 text-[11px] leading-relaxed text-slate-600 ring-1 ring-inset ring-slate-100">
-          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+        <div className="flex items-start gap-2.5 rounded-lg bg-slate-50 p-3.5 text-[11px] leading-relaxed text-slate-600 ring-1 ring-inset ring-slate-100">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
           <span>
             <strong className="text-slate-800">Privasi terjamin.</strong> Data Excel, foto mahasiswa, dan hasil kartu tidak pernah dikirim ke
             server mana pun. Semua pemrosesan dilakukan di browser ini.

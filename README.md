@@ -64,7 +64,8 @@ public/
 src/
   App.jsx           state utama, navigasi langkah, autosave preset
   components/       UI, stepper, pratinjau, modal pemilih foto, langkah 1–4
-    nyx/            komponen Nyx UI (PopText, ShuffleLoader)
+    nyx/            komponen Nyx UI (PopText, ShuffleLoader, GlowCard, HaloRing, …)
+    magic/          komponen Magic UI (BlurFade, BorderBeam, ShimmerButton, …)
   hooks/            useCutout, useImageElement
   lib/              excel, matching, folder, background, imaging, exporters, dpi, preset, utils
 tests/              unit test (node --test)
@@ -76,7 +77,7 @@ Seluruh pembacaan Excel, pencocokan foto, penghapusan latar, dan pembuatan PDF/P
 
 ## Catatan Teknis
 
-- **Desain UI**: mengikuti bahasa desain repo intorma milik pengguna — Geist, netral monokrom (zinc) dengan satu aksen oranye, token CSS terang/gelap, radius 6/12/16, dan komponen Nyx UI (`PopText`, `ShuffleLoader`, `GlowCard`, `HaloRing`) + Magic UI (`BlurFade`, `BorderBeam`).
+- **Desain UI**: mengikuti bahasa desain repo intorma milik pengguna — Geist, netral monokrom (zinc) dengan satu aksen oranye, token CSS terang/gelap, radius 6/12/16, tipografi editorial (label mono kapital, judul rapat), dan komponen Nyx UI (`PopText`, `ShuffleLoader`, `GlowCard`, `HaloRing`, `GrainyBackground`) + Magic UI (`BlurFade`, `BorderBeam`). Prinsipnya anti-slop: tanpa gradien dekoratif berlebihan, tanpa warna pastel acak, satu aksen untuk aksi/status aktif.
 - **Mode lokal otomatis**: saat `npm run dev`, server membaca folder foto di root proyek (`data foto` / `data mahasiswa`, bila ada) lewat endpoint dev `/__local-photos.json`, jadi foto langsung termuat tanpa memilih folder. Di build produksi tetap pilih folder manual.
 - **Tema**: terang/gelap dengan tombol di kanan atas (default gelap, tersimpan di `localStorage`), `color-scheme` mengikuti tema.
 - **Font**: Geist & Geist Mono dibundel lokal lewat `@fontsource-variable` (tidak butuh koneksi internet).

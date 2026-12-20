@@ -40,35 +40,27 @@ function TemplateAssetCard({ side, title, description, asset, img, onFile, onRes
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-sm font-bold text-slate-900">{title}</h3>
+          <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
           {asset?.isDefault ? (
-            <span className="badge bg-slate-100 text-[10px] text-slate-500">Default</span>
+            <span className="tag-mono">Default</span>
           ) : asset ? (
-            <span className="badge bg-emerald-50 text-[10px] text-emerald-700 ring-1 ring-inset ring-emerald-600/20">Kustom</span>
+            <span className="tag-mono border-emerald-200 bg-emerald-50 text-emerald-700">Kustom</span>
           ) : (
-            <span className="badge bg-amber-50 text-[10px] text-amber-700 ring-1 ring-inset ring-amber-600/20">Opsional</span>
+            <span className="tag-mono border-amber-200 bg-amber-50 text-amber-700">Opsional</span>
           )}
         </div>
         <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">{description}</p>
-        <p className="mt-1 truncate text-[11px] font-medium text-slate-700" title={asset?.name || ''}>
+        <p className="mt-1 truncate font-mono text-[10px] uppercase tracking-wider text-slate-500" title={asset?.name || ''}>
           {asset?.name || 'Belum ada file'}
         </p>
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
-          >
-            <Upload className="h-3.5 w-3.5" />
+          <button type="button" onClick={() => inputRef.current?.click()} className="btn-outline btn-sm">
+            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             {asset ? 'Ganti Gambar' : 'Unggah Gambar'}
           </button>
           {(!asset || !asset.isDefault) && (
-            <button
-              type="button"
-              onClick={() => onReset(side)}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
+            <button type="button" onClick={() => onReset(side)} className="btn-ghost btn-sm">
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Pakai default
             </button>
           )}
@@ -76,9 +68,9 @@ function TemplateAssetCard({ side, title, description, asset, img, onFile, onRes
             <button
               type="button"
               onClick={() => onRemove(side)}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-rose-500 transition hover:bg-rose-50 hover:text-rose-700"
+              className="btn btn-sm border border-transparent text-rose-500 transition hover:bg-rose-50 hover:text-rose-700"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               Hapus
             </button>
           )}
@@ -259,17 +251,17 @@ export default function TemplateStep({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3 rounded-xl border border-brand-100 bg-gradient-to-r from-brand-50/90 via-white to-white p-4 shadow-sm dark:border-brand-200 dark:from-brand-50/40 dark:via-[#111113] dark:to-[#111113]">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700 shadow-sm ring-1 ring-brand-100">
-          <Info className="h-[18px] w-[18px]" />
+      <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
+        <div className="icon-chip-accent h-9 w-9">
+          <Info className="h-[18px] w-[18px]" aria-hidden="true" />
         </div>
         <div className="min-w-0">
-          <p className="text-sm font-bold text-slate-900">
+          <p className="text-sm font-semibold text-slate-900">
             Label <span className="font-mono">NAMA :</span> <span className="font-mono">PRODI :</span>{' '}
             <span className="font-mono">NIM :</span> sudah tercetak di template
           </p>
-          <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
-            Aplikasi hanya mencetak <strong>nilainya</strong> — Arial Bold 7 pt, warna #333333, huruf kapital — tepat di sebelah kanan
+          <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+            Aplikasi hanya mencetak <strong className="text-slate-700">nilainya</strong> — Arial Bold 7 pt, warna #333333, huruf kapital — tepat di sebelah kanan
             titik dua. Tarik elemen di kanvas untuk mengatur posisi, atau isi angka presisi di bawah.
           </p>
         </div>
@@ -298,62 +290,46 @@ export default function TemplateStep({
         />
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
           <div>
-            <h2 className="text-sm font-bold tracking-tight text-slate-900">Editor Tata Letak</h2>
+            <h2 className="text-sm font-semibold tracking-tight text-slate-900">Editor Tata Letak</h2>
             <p className="mt-0.5 text-[11px] text-slate-500">Klik &amp; tarik kotak foto atau teks langsung di atas kartu.</p>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onSavePreset}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-800"
-            >
-              <Save className="h-3.5 w-3.5" />
+            <button type="button" onClick={onSavePreset} className="btn-primary btn-sm">
+              <Save className="h-3.5 w-3.5" aria-hidden="true" />
               Simpan Preset
             </button>
-            <button
-              type="button"
-              onClick={() => importRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
-            >
-              <Upload className="h-3.5 w-3.5" />
+            <button type="button" onClick={() => importRef.current?.click()} className="btn-outline btn-sm">
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               Import JSON
             </button>
-            <button
-              type="button"
-              onClick={onExportPreset}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
-            >
-              <Download className="h-3.5 w-3.5" />
+            <button type="button" onClick={onExportPreset} className="btn-outline btn-sm">
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Export JSON
             </button>
-            <button
-              type="button"
-              onClick={onResetLayout}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
+            <button type="button" onClick={onResetLayout} className="btn-ghost btn-sm">
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Reset Default
             </button>
-            <input ref={importRef} type="file" accept="application/json,.json" className="hidden" onChange={handleImportFile} />
+            <input ref={importRef} type="file" accept="application/json,.json" className="hidden" aria-label="Import preset JSON" onChange={handleImportFile} />
           </div>
         </div>
 
         <div className="px-4 pb-4 pt-3 sm:px-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <div className="flex items-center gap-2 font-medium text-slate-600">
-              <Move className="h-3.5 w-3.5 text-brand-700" />
-              {dragging ? 'Melepas posisi…' : 'Tarik elemen untuk memindahkan · tarik sudut kotak foto untuk mengubah ukuran'}
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-slate-500">
+              <Move className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+              {dragging ? 'Melepas posisi…' : 'Tarik elemen · tarik sudut foto untuk ukuran'}
             </div>
             <span
               className={cn(
-                'inline-flex items-center gap-1 text-[11px] font-semibold transition',
+                'inline-flex items-center gap-1 font-medium transition',
                 justSaved ? 'text-emerald-600' : 'text-slate-400',
               )}
             >
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               {justSaved ? 'Tersimpan otomatis' : 'Auto-save aktif'}
             </span>
           </div>
@@ -461,14 +437,14 @@ export default function TemplateStep({
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="mb-3 flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-              <ImageIcon className="h-4 w-4" />
+            <div className="icon-chip h-8 w-8">
+              <ImageIcon className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Kotak Foto</h3>
-              <p className="text-[11px] text-slate-500">Posisi, ukuran, sudut, bingkai &amp; warna latar</p>
+              <h3 className="text-sm font-semibold text-slate-900">Kotak Foto</h3>
+              <p className="label-caps !text-[10px]">Posisi, ukuran, sudut, bingkai &amp; warna latar</p>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -502,14 +478,14 @@ export default function TemplateStep({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="mb-3 flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-              <Type className="h-4 w-4" />
+            <div className="icon-chip h-8 w-8">
+              <Type className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Teks Nilai</h3>
-              <p className="text-[11px] text-slate-500">Arial Bold {text.sizePt} pt · {text.color} · uppercase</p>
+              <h3 className="text-sm font-semibold text-slate-900">Teks Nilai</h3>
+              <p className="label-caps !text-[10px]">Arial Bold {text.sizePt} pt · {text.color} · uppercase</p>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -533,7 +509,7 @@ export default function TemplateStep({
             />
             <ColorInput label="Warna Teks" value={text.color} onChange={(value) => updateText({ color: value })} compact />
           </div>
-          <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3">
+          <div className="mt-3 space-y-2 rounded-lg bg-slate-50 p-3">
             <Toggle
               checked={text.autoShrink}
               onChange={(value) => updateText({ autoShrink: value })}

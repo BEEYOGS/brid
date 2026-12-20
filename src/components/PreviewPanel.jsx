@@ -25,15 +25,15 @@ export default function PreviewPanel({
     <aside className="space-y-3">
       <GlowCard className="rounded-xl">
         <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-soft">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
             <div className="flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
+              <span className="relative flex h-1.5 w-1.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
               </span>
-              <h2 className="text-sm font-semibold tracking-tight text-slate-900">Pratinjau Langsung</h2>
+              <h2 className="label-caps !text-slate-600">Pratinjau langsung</h2>
             </div>
-            <div className="inline-flex rounded-md bg-slate-100 p-0.5 text-[11px] font-semibold">
+            <div className="inline-flex rounded-md bg-slate-100 p-0.5 font-mono text-[10px] uppercase tracking-wider">
               <button
                 type="button"
                 onClick={() => onSideChange('front')}
@@ -149,16 +149,16 @@ export default function PreviewPanel({
 
         <div className="grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 bg-slate-50/60 text-center">
           <div className="px-2 py-2.5">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Ukuran</p>
-            <p className="mt-0.5 text-[11px] font-bold text-slate-700">87 × 55 mm</p>
+            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400">Ukuran</p>
+            <p className="mt-0.5 font-mono text-[10px] font-semibold text-slate-700">87 × 55 mm</p>
           </div>
           <div className="px-2 py-2.5">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Resolusi</p>
-            <p className="mt-0.5 text-[11px] font-bold text-slate-700">300 PPI</p>
+            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400">Resolusi</p>
+            <p className="mt-0.5 font-mono text-[10px] font-semibold text-slate-700">300 PPI</p>
           </div>
           <div className="px-2 py-2.5">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Kanvas</p>
-            <p className="mt-0.5 text-[11px] font-bold text-slate-700">1028 × 650 px</p>
+            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400">Kanvas</p>
+            <p className="mt-0.5 font-mono text-[10px] font-semibold text-slate-700">1028 × 650 px</p>
           </div>
         </div>
         </div>

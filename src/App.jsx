@@ -616,30 +616,32 @@ export default function App() {
         <TopBar onOpenHelp={() => setHelpOpen(true)} theme={theme} onToggleTheme={toggleTheme} />
         <Stepper current={step} onSelect={goToStep} hasStudents={hasStudents} />
 
-      <main id="konten" className="mx-auto max-w-[1600px] scroll-mt-24 px-4 py-5 lg:px-6 lg:py-6">
+      <main id="konten" className="shell scroll-mt-24 py-5 lg:py-6">
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_372px]">
           <section className="min-w-0 space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3 px-0.5">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">
-                  Langkah {stepMeta.id} dari {STEPS.length}
+              <div className="min-w-0">
+                <p className="label-caps flex items-center gap-2">
+                  <span className="text-brand-600">Langkah 0{stepMeta.id}</span>
+                  <span className="h-px w-5 bg-slate-300" aria-hidden="true" />
+                  <span>dari 0{STEPS.length}</span>
                 </p>
                 <PopText
                   as="h2"
                   text={stepMeta.title}
-                  hoverColor="#fb923c"
-                  className="mt-0.5 text-balance text-xl font-extrabold tracking-tight text-slate-900 sm:text-[22px]"
+                  hoverColor="var(--accent)"
+                  className="display-3 mt-1.5"
                 />
-                <p className="mt-0.5 text-xs text-slate-500">{stepMeta.description}</p>
+                <p className="mt-1 text-sm text-slate-500">{stepMeta.description}</p>
               </div>
               {excel && (
-                <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600 shadow-sm sm:inline-flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  <span className="max-w-[220px] truncate" title={excel.fileName}>
+                <div className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500 sm:inline-flex">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                  <span className="max-w-[220px] truncate normal-case" title={excel.fileName}>
                     {excel.fileName}
                   </span>
-                  <span className="text-slate-300">·</span>
-                  <span className="tabular-nums text-slate-500">{formatNumber(students.length)} mhs</span>
+                  <span className="text-slate-300">/</span>
+                  <span className="tabular-nums">{formatNumber(students.length)} mhs</span>
                 </div>
               )}
             </div>
@@ -729,24 +731,21 @@ export default function App() {
             </BlurFade>
 
             {/* Navigasi bawah */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-3 shadow-soft">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-4">
               <button
                 type="button"
                 onClick={() => goToStep(step - 1)}
                 disabled={backDisabled}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-900',
-                  backDisabled && 'invisible',
-                )}
+                className={cn('btn-ghost btn', backDisabled && 'invisible')}
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Kembali
               </button>
 
-              <p className="hidden text-[11px] text-slate-400 md:block">
+              <p className="hidden font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400 md:block">
                 {step === 2 && !hasStudents
-                  ? 'Muat file Excel terlebih dahulu untuk melanjutkan.'
-                  : 'Layout & pengaturan foto tersimpan otomatis di browser ini.'}
+                  ? 'Muat file Excel terlebih dahulu untuk melanjutkan'
+                  : 'Tata letak & pengaturan foto tersimpan otomatis'}
               </p>
 
               {step < 4 ? (
@@ -755,21 +754,21 @@ export default function App() {
                   onClick={() => goToStep(step + 1)}
                   disabled={nextDisabled}
                   title={nextDisabled ? 'Muat data Excel terlebih dahulu' : undefined}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[image:var(--gradient-brand)] px-4 py-2.5 text-xs font-semibold text-[var(--on-accent)] shadow-[var(--shadow-brand)] transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-brand-soft)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+                  className="btn-primary btn"
                 >
                   {STEP_NEXT_LABEL[step]}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/15">
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-600">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Siap diekspor 300 PPI
                 </span>
               )}
             </div>
           </section>
 
-          <div className="xl:sticky xl:top-[124px]">
+          <div className="xl:sticky xl:top-[112px]">
             <PreviewPanel
               side={previewSide}
               onSideChange={setPreviewSide}
@@ -786,12 +785,12 @@ export default function App() {
         </div>
       </main>
 
-      <footer className="mx-auto max-w-[1600px] px-4 pb-8 pt-2 lg:px-6">
-        <div className="flex flex-col items-center justify-between gap-2 border-t border-slate-200/70 pt-4 text-[11px] text-slate-400 sm:flex-row">
-          <p>Smart KTM Generator · Kartu Tanda Mahasiswa 87 × 55 mm · 300 PPI</p>
+      <footer className="shell pb-8 pt-2">
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-slate-200/70 pt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400 sm:flex-row">
+          <p>Smart KTM Generator · 87 × 55 mm · 300 PPI</p>
           <p className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-            Seluruh proses berjalan lokal di browser Anda
+            Seluruh proses berjalan lokal di browser
           </p>
         </div>
       </footer>
