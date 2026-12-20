@@ -21,6 +21,7 @@ import CommandPalette from './components/CommandPalette'
 import { PopText } from './components/nyx/PopText'
 import { GrainyBackground } from './components/nyx/GrainyBackground'
 import { BlurFade } from './components/magic/BlurFade'
+import { SpotlightGrid } from './components/magic/SpotlightGrid'
 import Stepper from './components/Stepper'
 import PreviewPanel from './components/PreviewPanel'
 import HelpModal from './components/HelpModal'
@@ -641,17 +642,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 opacity-50 dark:opacity-90"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)',
-          backgroundSize: '48px 48px',
-          maskImage: 'radial-gradient(ellipse 70% 48% at 50% 0%, black 8%, transparent 70%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 70% 48% at 50% 0%, black 8%, transparent 70%)',
-        }}
-      />
+      <SpotlightGrid />
       <GrainyBackground className="fixed" opacity={0.08} />
       <div className="relative z-10">
         <a
