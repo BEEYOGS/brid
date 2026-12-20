@@ -48,6 +48,15 @@ const containsWhole = (haystack, needle) => {
   return ` ${haystack} `.includes(` ${needle} `)
 }
 
+/** Hanya angka: "26.001.11001" → "2600111001" (NIM dari Excel bisa bertitik/strip). */
+export const digitsOf = (value) => String(value ?? '').replace(/\D+/g, '')
+
+/** Deret angka panjang (NIM) pada nama file yang sudah dinormalisasi. */
+export const nimTokensOf = (norm) =>
+  String(norm ?? '')
+    .split(' ')
+    .filter((token) => /^\d{6,}$/.test(token))
+
 const tokenSet = (norm) => new Set(String(norm ?? '').split(' ').filter(Boolean))
 
 const isTokenSubset = (needleTokens, haystackTokens) => {
@@ -99,9 +108,10 @@ function missingResult(note) {
  *
  * Urutan prioritas:
  *  1. Manual (pilihan pengguna) — selalu menang.
- *  2. Exact match (100% sama, case-insensitive, ekstensi & tanda baca diabaikan).
- *  3. Partial match (nama file terkandung di nama mahasiswa, atau sebaliknya).
- *  4. Fuzzy match (Dice ≥ 75%).
+ *  2. Exact match nama (100% sama, case-insensitive, ekstensi & tanda baca diabaikan).
+ *  3. Exact match NIM di nama file (mis. "2600111001_Agnes.jpg").
+ *  4. Partial match (nama file terkandung di nama mahasiswa, atau sebaliknya).
+ *  5. Fuzzy match (Dice ≥ 75%).
  *
  * Foto yang sudah dipakai exact match tidak akan dipinjam mahasiswa lain.
  *
@@ -175,6 +185,48 @@ export function autoMatchStudents(students = [], folderPhotos = [], manualAssign
         score: 1,
         duplicate: true,
         note: `Nama sama dengan ${other?.nama || 'mahasiswa lain'} — periksa duplikat`,
+      })
+    }
+  }
+
+  // 1b. Exact match lewat NIM di nama file (mis. "2600111001_Agnes.jpg").
+  // NIM lebih kuat daripada kemiripan nama, jadi dijalankan sebelum partial/fuzzy.
+  const nimIndex = new Map()
+  for (const photo of folderPhotos) {
+    for (const nim of new Set(nimTokensOf(photo.norm))) {
+      if (!nimIndex.has(nim)) nimIndex.set(nim, [])
+      nimIndex.get(nim).push(photo)
+    }
+  }
+  for (const student of students) {
+    if (result.has(student.id)) continue
+    const nim = digitsOf(student.nim)
+    if (nim.length < 6) continue
+    const matches = nimIndex.get(nim)
+    if (!matches?.length) continue
+
+    const free = matches.find((p) => !owner.has(p.id))
+    if (free) {
+      result.set(student.id, {
+        photoId: free.id,
+        photoName: free.name,
+        status: matches.length > 1 ? 'review' : 'exact',
+        method: 'nim',
+        score: 1,
+        note: matches.length > 1 ? `Ada ${matches.length} file dengan NIM yang sama` : 'NIM cocok dengan nama file foto',
+      })
+      owner.set(free.id, student.id)
+    } else {
+      const taken = matches[0]
+      const other = studentsById.get(owner.get(taken.id))
+      result.set(student.id, {
+        photoId: taken.id,
+        photoName: taken.name,
+        status: 'review',
+        method: 'nim',
+        score: 1,
+        duplicate: true,
+        note: `NIM sama dengan ${other?.nama || 'mahasiswa lain'} — periksa duplikat`,
       })
     }
   }

@@ -184,3 +184,40 @@ test('autoMatchStudents: data kosong / nama kosong aman', () => {
   assert.match(result.get('x').note, /kosong/i)
   assert.equal(autoMatchStudents([], [], {}, []).size, 0)
 })
+
+test('autoMatchStudents: NIM di nama file mencocokkan walau nama berbeda', () => {
+  const students = [
+    { ...student('a', 'Agnes Sira'), nim: '2600111001' },
+    { ...student('b', 'Budi Santoso'), nim: '2600111002' },
+  ]
+  const photos = [photo('2600111001_foto baru.jpg'), photo('Budi Santoso.jpg')]
+  const result = autoMatchStudents(students, photos)
+  assert.equal(result.get('a').status, 'exact')
+  assert.equal(result.get('a').method, 'nim')
+  assert.equal(result.get('a').photoName, '2600111001_foto baru.jpg')
+  assert.equal(result.get('b').method, 'exact')
+})
+
+test('autoMatchStudents: NIM bertitik/strip tetap dikenali', () => {
+  const students = [{ ...student('a', 'Agnes'), nim: '2.600.111.001' }]
+  const photos = [photo('2600111001_Agnes.jpg')]
+  const result = autoMatchStudents(students, photos)
+  assert.equal(result.get('a').method, 'nim')
+  assert.equal(result.get('a').status, 'exact')
+})
+
+test('autoMatchStudents: NIM ganda di beberapa file menjadi review', () => {
+  const students = [{ ...student('a', 'Agnes'), nim: '2600111001' }]
+  const photos = [photo('2600111001_a.jpg'), photo('2600111001_b.jpg')]
+  const result = autoMatchStudents(students, photos)
+  assert.equal(result.get('a').status, 'review')
+  assert.match(result.get('a').note, /NIM yang sama/)
+})
+
+test('autoMatchStudents: NIM menang atas kandidat fuzzy nama', () => {
+  const students = [{ ...student('a', 'Agnes Sira'), nim: '2600111001' }]
+  const photos = [photo('Agned Sire.jpg'), photo('2600111001_kartu.jpg')]
+  const result = autoMatchStudents(students, photos)
+  assert.equal(result.get('a').method, 'nim')
+  assert.equal(result.get('a').photoName, '2600111001_kartu.jpg')
+})

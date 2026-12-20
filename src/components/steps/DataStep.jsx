@@ -912,6 +912,11 @@ export default function DataStep({
                                       {Math.round(student.score * 100)}%
                                     </span>
                                   )}
+                                  {student.method === 'nim' && (
+                                    <span className="shrink-0 rounded border border-slate-200 px-1 font-mono text-[9px] uppercase text-slate-500">
+                                      NIM
+                                    </span>
+                                  )}
                                 </>
                               ) : (
                                 <span className="truncate">{student.note}</span>

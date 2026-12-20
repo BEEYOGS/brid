@@ -18,7 +18,7 @@ Aplikasi web **100% client-side** untuk membuat Kartu Tanda Mahasiswa (KTM) siap
    - Filter program studi dan pencarian nama/NIM.
    - Pilih folder foto lewat tombol **Pilih Folder** (`window.showDirectoryPicker`), fallback input folder, atau seret-lepas (drag & drop). Subfolder ikut dibaca dan format TIFF (termasuk CMYK) didukung.
    - Saat `npm run dev`, folder foto yang ada di root proyek (`data foto`) termuat otomatis.
-   - Pencocokan otomatis: **cocok** → **perlu cek** (mirip, Dice ≥ 75%) → **tidak ditemukan**. Foto bisa diganti manual per baris (pilih dari folder atau unggah).
+   - Pencocokan otomatis: **cocok** → **perlu cek** (mirip, Dice ≥ 75%) → **tidak ditemukan**. NIM di nama file juga dipakai sebagai pencocokan pasti (didahulukan sebelum kemiripan nama). Foto bisa diganti manual per baris (pilih dari folder atau unggah).
 
 3. **Verifikasi & Latar Foto**
    - Mode **Cepat** (flood fill cerdas + matting tepi, atur toleransi) — bekerja offline dan instan.
