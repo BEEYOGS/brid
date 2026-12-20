@@ -424,6 +424,21 @@ html.dark {
     transform: translateY(-5px);
   }
 }
+@keyframes aurora-shift {
+  0%,
+  100% {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, 4%, 0) scale(1.18);
+  }
+}
+.aurora {
+  background:
+    radial-gradient(42% 60% at 22% 30%, rgba(255, 90, 31, 0.2), transparent 62%),
+    radial-gradient(40% 55% at 82% 18%, rgba(96, 165, 250, 0.12), transparent 60%);
+  animation: aurora-shift 20s ease-in-out infinite;
+}
 @keyframes marquee-x {
   from {
     transform: translateX(0);
@@ -455,7 +470,8 @@ html.dark {
   .animate-halo,
   .animate-float-soft,
   .animate-gradient-text,
-  .animate-rise {
+  .animate-rise,
+  .aurora {
     animation: none;
   }
   [class*='animation:halo-spin'],

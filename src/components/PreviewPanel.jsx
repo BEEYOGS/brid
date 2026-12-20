@@ -1,6 +1,7 @@
 import { AlertCircle, Image as ImageIcon, Lock, RefreshCw } from 'lucide-react'
 import CardCanvas from './CardCanvas'
 import { Spinner, StatusBadge } from './ui'
+import { CardStage } from './magic/CardStage'
 import { cn, initialsOf } from '../lib/utils'
 
 export default function PreviewPanel({
@@ -58,11 +59,13 @@ export default function PreviewPanel({
           </div>
         </div>
 
-        <div className="px-4 pb-4">
-          <div
-            className="relative overflow-hidden rounded-xl bg-slate-100 ring-1 ring-black/5"
-            style={{ aspectRatio: '1028 / 650' }}
-          >
+        <div className="relative px-4 pb-4">
+          <div aria-hidden="true" className="aurora pointer-events-none absolute inset-x-0 -top-14 h-56 opacity-60" />
+          <CardStage className="relative rounded-xl">
+            <div
+              className="relative overflow-hidden rounded-xl bg-slate-100 ring-1 ring-black/5"
+              style={{ aspectRatio: '1028 / 650' }}
+            >
             {isFront ? (
               <>
                 <CardCanvas
@@ -97,7 +100,8 @@ export default function PreviewPanel({
                 Contoh data
               </span>
             )}
-          </div>
+            </div>
+          </CardStage>
 
           {error && isFront && (
             <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-[11px] leading-relaxed text-rose-700">
