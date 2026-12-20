@@ -12,69 +12,63 @@ export default function Stepper({ current, onSelect, hasStudents, variant = 'bar
 
   if (variant === 'rail') {
     return (
-      <nav aria-label="Langkah pengerjaan" className="w-[196px] shrink-0">
-        <div className="sticky top-[84px]">
-          <p className="label-caps px-3 pb-3">Alur kerja</p>
-          <div className="relative space-y-0.5">
-            <span aria-hidden="true" className="absolute left-[26px] top-4 bottom-8 w-px bg-slate-200" />
-            <span
-              aria-hidden="true"
-              className="absolute left-[26px] top-4 w-px bg-brand-600/60 transition-[height] duration-500"
-              style={{ height: `calc(${progress}% - 16px)` }}
-            />
+      <nav aria-label="Langkah pengerjaan" className="hidden w-[176px] shrink-0 lg:block">
+        <div className="sticky top-[92px]">
+          <p className="label-caps pb-3">Alur kerja</p>
+          <ol className="border-l border-slate-200">
             {STEPS.map((step) => {
               const active = current === step.id
               const completed = current > step.id
               const disabled = step.id >= 3 && !hasStudents
               return (
-                <button
-                  key={step.id}
-                  type="button"
-                  onClick={() => !disabled && onSelect(step.id)}
-                  disabled={disabled}
-                  aria-current={active ? 'step' : undefined}
-                  title={disabled ? 'Muat data Excel terlebih dahulu' : step.description}
-                  className={cn(
-                    'group relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition',
-                    disabled ? 'cursor-not-allowed opacity-40' : 'hover:bg-slate-100/70',
-                    active && 'bg-gradient-to-r from-brand-500/15 via-brand-500/5 to-transparent',
-                  )}
-                >
-                  <span
+                <li key={step.id}>
+                  <button
+                    type="button"
+                    onClick={() => !disabled && onSelect(step.id)}
+                    disabled={disabled}
+                    aria-current={active ? 'step' : undefined}
+                    title={disabled ? 'Muat data Excel terlebih dahulu' : step.description}
                     className={cn(
-                      'relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] tabular-nums transition',
-                      active
-                        ? 'border-transparent bg-[image:var(--gradient-brand)] text-[var(--on-accent)] shadow-[0_0_18px_-2px_var(--accent)]'
-                        : completed
-                          ? 'border-transparent bg-emerald-500 text-white'
-                          : 'border-slate-300 bg-[var(--bg)] text-slate-400',
+                      'group -ml-px flex w-full items-start gap-3 border-l-2 py-3 pl-4 pr-1 text-left transition',
+                      active ? 'border-brand-500' : 'border-transparent hover:border-slate-300',
+                      disabled ? 'cursor-not-allowed opacity-40' : '',
                     )}
                   >
-                    {completed && !active ? <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" /> : `0${step.id}`}
-                  </span>
-                  <span className="min-w-0">
                     <span
                       className={cn(
-                        'block truncate text-[13px] font-medium',
-                        active ? 'text-slate-900' : 'text-slate-600 group-hover:text-slate-800',
+                        'mt-0.5 inline-flex w-4 justify-center font-mono text-[10px] tabular-nums',
+                        active ? 'text-brand-600' : completed ? 'text-emerald-600' : 'text-slate-400',
                       )}
                     >
-                      {step.short}
+                      {completed && !active ? (
+                        <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                      ) : (
+                        `0${step.id}`
+                      )}
                     </span>
-                    <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.12em] text-slate-400">
-                      {active ? 'Aktif' : completed ? 'Selesai' : disabled ? 'Belum' : 'Menunggu'}
+                    <span className="min-w-0">
+                      <span
+                        className={cn(
+                          'block truncate text-[13px]',
+                          active ? 'font-semibold text-slate-900' : 'font-normal text-slate-500 group-hover:text-slate-800',
+                        )}
+                      >
+                        {step.short}
+                      </span>
+                      {active && (
+                        <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.14em] text-brand-600">
+                          Aktif
+                        </span>
+                      )}
                     </span>
-                  </span>
-                </button>
+                  </button>
+                </li>
               )
             })}
-          </div>
-          <div className="mt-4 border-t border-slate-200/80 px-3 pt-3 font-mono text-[9px] uppercase leading-relaxed tracking-[0.12em] text-slate-400">
-            <p>
-              Langkah <span className="text-slate-600">{current}</span> / {STEPS.length}
-            </p>
-            <p className="mt-0.5">± 5 menit untuk 150 kartu</p>
-          </div>
+          </ol>
+          <p className="mt-5 pl-4 font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400">
+            {String(current).padStart(2, '0')} / 04
+          </p>
         </div>
       </nav>
     )

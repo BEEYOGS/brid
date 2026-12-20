@@ -71,16 +71,17 @@ export default function PreviewPanel({
           </div>
 
         <div className="p-4">
-          <TiltCard className="rounded-sm">
-            <div className="relative">
-              <span aria-hidden="true" className="absolute -left-1.5 -top-1.5 h-3 w-3 border-l border-t border-slate-300" />
-              <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 h-3 w-3 border-r border-t border-slate-300" />
-              <span aria-hidden="true" className="absolute -bottom-1.5 -left-1.5 h-3 w-3 border-b border-l border-slate-300" />
-              <span aria-hidden="true" className="absolute -bottom-1.5 -right-1.5 h-3 w-3 border-b border-r border-slate-300" />
-              <div
-                className="relative overflow-hidden rounded-sm bg-slate-100 shadow-inner ring-1 ring-black/10 dark:ring-white/10"
-                style={{ aspectRatio: '1028 / 650' }}
-              >
+          <TiltCard className="rounded-[3px]">
+            <div className="relative rounded-[3px] bg-white p-4 shadow-[0_28px_56px_-24px_rgba(0,0,0,0.65)] ring-1 ring-black/10">
+              <div className="relative">
+                <span aria-hidden="true" className="absolute -left-2 -top-2 h-3 w-3 border-l border-t border-slate-400" />
+                <span aria-hidden="true" className="absolute -right-2 -top-2 h-3 w-3 border-r border-t border-slate-400" />
+                <span aria-hidden="true" className="absolute -bottom-2 -left-2 h-3 w-3 border-b border-l border-slate-400" />
+                <span aria-hidden="true" className="absolute -bottom-2 -right-2 h-3 w-3 border-b border-r border-slate-400" />
+                <div
+                  className="relative overflow-hidden bg-slate-100 ring-1 ring-black/10"
+                  style={{ aspectRatio: '1028 / 650' }}
+                >
             {isFront ? (
               <>
                 <CardCanvas
@@ -115,6 +116,7 @@ export default function PreviewPanel({
                 Contoh data
               </span>
             )}
+              </div>
               </div>
             </div>
           </TiltCard>

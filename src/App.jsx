@@ -674,38 +674,29 @@ export default function App() {
           <div className="min-w-0 flex-1">
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
           <section className="min-w-0 space-y-4">
-            <div className="border-b border-slate-200/80 pb-4">
+            <div className="border-b border-slate-200/80 pb-5">
               <div className="flex flex-wrap items-end justify-between gap-3">
-                <div className="flex min-w-0 items-start gap-4">
-                  <span
-                    key={stepMeta.id}
-                    aria-hidden="true"
-                    className="numeral-outline animate-rise mt-1 hidden select-none font-mono text-[56px] font-light leading-none tracking-tighter sm:block lg:text-[64px]"
-                  >
-                    {String(stepMeta.id).padStart(2, '0')}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="label-caps flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                      <span className="text-brand-600">Langkah {stepMeta.id}</span>
-                      <span className="text-slate-300">/</span>
-                      <span>{STEPS.length} tahap</span>
-                    </p>
-                    <div className="relative mt-1.5 inline-block">
-                      <PopText
-                        key={stepMeta.id}
-                        as="h2"
-                        text={stepMeta.title}
-                        hoverColor="var(--accent)"
-                        className="animate-rise text-[clamp(1.6rem,1.05rem+2vw,2.6rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-slate-900"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="absolute -bottom-1.5 left-0 h-[3px] w-12 rounded-full bg-[image:var(--gradient-brand)]"
-                      />
-                    </div>
-                    <p className="mt-2.5 max-w-2xl text-[13px] leading-relaxed text-slate-500">{stepMeta.description}</p>
+                <div className="min-w-0">
+                  <p className="label-caps flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-brand-500" aria-hidden="true" />
+                    <span>
+                      Langkah {stepMeta.id} / {STEPS.length}
+                    </span>
+                  </p>
+                  <div className="relative mt-2 inline-block">
+                    <PopText
+                      key={stepMeta.id}
+                      as="h2"
+                      text={stepMeta.title}
+                      hoverColor="var(--accent)"
+                      className="animate-rise max-w-[16ch] text-[clamp(2rem,1rem+4vw,3.75rem)] font-semibold leading-[0.96] tracking-[-0.055em] text-slate-900"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-2 left-0 h-[4px] w-16 rounded-full bg-[image:var(--gradient-brand)]"
+                    />
                   </div>
+                  <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-500">{stepMeta.description}</p>
                 </div>
                 {excel && (
                   <div className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500 sm:inline-flex">
