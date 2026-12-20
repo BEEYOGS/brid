@@ -809,7 +809,6 @@ export default function DataStep({
                                 })
                               }}
                               className="mt-0.5 h-3.5 w-3.5 cursor-pointer rounded border-slate-300 accent-brand-700"
-                              aria-label={`Pilih ${student.nama}`}
                             />
                           </td>
                           <td className="px-2 py-2.5 align-top">
