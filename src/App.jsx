@@ -641,6 +641,17 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 opacity-50 dark:opacity-90"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
+          maskImage: 'radial-gradient(ellipse 70% 48% at 50% 0%, black 8%, transparent 70%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 70% 48% at 50% 0%, black 8%, transparent 70%)',
+        }}
+      />
       <GrainyBackground className="fixed" opacity={0.08} />
       <div className="relative z-10">
         <a
@@ -675,18 +686,25 @@ export default function App() {
                   </span>
                   <div className="min-w-0">
                     <p className="label-caps flex items-center gap-2">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                       <span className="text-brand-600">Langkah {stepMeta.id}</span>
-                      <span className="h-px w-5 bg-slate-300" aria-hidden="true" />
+                      <span className="text-slate-300">/</span>
                       <span>{STEPS.length} tahap</span>
                     </p>
-                    <PopText
-                      key={stepMeta.id}
-                      as="h2"
-                      text={stepMeta.title}
-                      hoverColor="var(--accent)"
-                      className="animate-rise mt-1 text-[clamp(1.5rem,1rem+1.4vw,2.125rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-slate-900"
-                    />
-                    <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-slate-500">{stepMeta.description}</p>
+                    <div className="relative mt-1.5 inline-block">
+                      <PopText
+                        key={stepMeta.id}
+                        as="h2"
+                        text={stepMeta.title}
+                        hoverColor="var(--accent)"
+                        className="animate-rise text-[clamp(1.6rem,1.05rem+2vw,2.6rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-slate-900"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="absolute -bottom-1.5 left-0 h-[3px] w-12 rounded-full bg-[image:var(--gradient-brand)]"
+                      />
+                    </div>
+                    <p className="mt-2.5 max-w-2xl text-[13px] leading-relaxed text-slate-500">{stepMeta.description}</p>
                   </div>
                 </div>
                 {excel && (
