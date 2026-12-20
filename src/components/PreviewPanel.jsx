@@ -4,6 +4,7 @@ import { Spinner, StatusBadge } from './ui'
 import { GlowCard } from './nyx/GlowCard'
 import { HaloRing } from './nyx/HaloRing'
 import { TiltCard } from './magic/TiltCard'
+import { StarBorder } from './magic/StarBorder'
 import { cn, initialsOf } from '../lib/utils'
 
 export default function PreviewPanel({
@@ -72,7 +73,12 @@ export default function PreviewPanel({
 
         <div className="p-4">
           <TiltCard className="rounded-[3px]">
-            <div className="relative rounded-[3px] bg-white p-4 shadow-[0_28px_56px_-24px_rgba(0,0,0,0.65)] ring-1 ring-black/10">
+            <StarBorder
+              radius="3px"
+              duration={10}
+              className="rounded-[3px] shadow-[0_28px_56px_-24px_rgba(0,0,0,0.65)]"
+              innerClassName="bg-white p-4"
+            >
               <div className="relative">
                 <span aria-hidden="true" className="absolute -left-2 -top-2 h-3 w-3 border-l border-t border-slate-400" />
                 <span aria-hidden="true" className="absolute -right-2 -top-2 h-3 w-3 border-r border-t border-slate-400" />
@@ -118,7 +124,7 @@ export default function PreviewPanel({
             )}
               </div>
               </div>
-            </div>
+            </StarBorder>
           </TiltCard>
           <div className="mt-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400">
               <span className="inline-flex items-center gap-1.5">
