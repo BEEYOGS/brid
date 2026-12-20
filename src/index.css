@@ -9,21 +9,21 @@
    ================================================================ */
 :root {
   color-scheme: light;
-  --bg: #fafafa;
-  --bg-subtle: #f4f4f5;
+  --bg: #f6f4ef;
+  --bg-subtle: #efebe3;
   --surface: #ffffff;
   --surface-elevated: #ffffff;
-  --surface-hover: #e8e8ea;
-  --surface-hover-strong: #dcdce0;
-  --text-primary: #09090b;
-  --text-secondary: #3f3f46;
-  --text-muted: #666670;
-  --border: #e4e4e7;
-  --border-strong: #a1a1aa;
+  --surface-hover: #eae5dc;
+  --surface-hover-strong: #dcd6ca;
+  --text-primary: #161513;
+  --text-secondary: #403e3a;
+  --text-muted: #6f6b63;
+  --border: #e2ddd3;
+  --border-strong: #b3ac9e;
 
   --accent: #c2410c;
   --accent-hover: #9a3412;
-  --accent-soft: rgba(194, 65, 12, 0.1);
+  --accent-soft: rgba(194, 65, 12, 0.09);
   --accent-on-soft: #9a3412;
   --on-accent: #ffffff;
   --accent-plus: #ea580c;
@@ -41,20 +41,20 @@
   --gradient-cool: linear-gradient(100deg, #ea580c 0%, #9a3412 100%);
   --gradient-warm: linear-gradient(100deg, #f97316 0%, #c2410c 100%);
   --gradient-mesh:
-    radial-gradient(58% 62% at 8% 6%, rgba(24, 24, 27, 0.055) 0%, transparent 62%),
-    radial-gradient(52% 56% at 96% 0%, rgba(82, 82, 91, 0.045) 0%, transparent 60%),
-    radial-gradient(60% 60% at 82% 96%, rgba(39, 39, 42, 0.035) 0%, transparent 62%),
-    radial-gradient(46% 40% at 0% 0%, rgba(194, 65, 12, 0.06) 0%, transparent 60%);
+    radial-gradient(52% 46% at 0% 0%, rgba(194, 65, 12, 0.07) 0%, transparent 62%),
+    radial-gradient(58% 62% at 8% 6%, rgba(22, 21, 19, 0.035) 0%, transparent 62%),
+    radial-gradient(52% 56% at 96% 0%, rgba(64, 62, 58, 0.03) 0%, transparent 60%),
+    radial-gradient(60% 60% at 82% 96%, rgba(22, 21, 19, 0.025) 0%, transparent 62%);
 
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 12px;
   --radius-xl: 16px;
 
-  --shadow-soft: 0 1px 2px rgba(9, 9, 11, 0.05), 0 18px 40px -32px rgba(9, 9, 11, 0.24);
-  --shadow-pop: 0 2px 6px rgba(9, 9, 11, 0.07), 0 32px 64px -32px rgba(9, 9, 11, 0.38);
-  --shadow-brand: 0 8px 20px -14px rgba(9, 9, 11, 0.38);
-  --shadow-brand-soft: 0 18px 40px -28px rgba(9, 9, 11, 0.28);
+  --shadow-soft: 0 1px 2px rgba(22, 21, 19, 0.05), 0 18px 40px -32px rgba(22, 21, 19, 0.25);
+  --shadow-pop: 0 2px 6px rgba(22, 21, 19, 0.08), 0 32px 64px -32px rgba(22, 21, 19, 0.4);
+  --shadow-brand: 0 8px 20px -14px rgba(22, 21, 19, 0.4);
+  --shadow-brand-soft: 0 18px 40px -28px rgba(22, 21, 19, 0.3);
   --motion-ease: cubic-bezier(0, 0, 0.58, 1);
 }
 

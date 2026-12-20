@@ -71,7 +71,7 @@ export default function PreviewPanel({
             </div>
           </div>
 
-        <div className="p-4">
+        <div className="bg-[var(--bg-subtle)] p-4">
           <TiltCard className="rounded-[3px]">
             <StarBorder
               radius="3px"

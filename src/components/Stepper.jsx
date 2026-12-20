@@ -75,7 +75,7 @@ export default function Stepper({ current, onSelect, hasStudents, variant = 'bar
   }
 
   return (
-    <nav aria-label="Langkah pengerjaan" className="border-b border-slate-200/80 bg-[var(--bg)]/60 backdrop-blur lg:hidden">
+    <nav aria-label="Langkah pengerjaan" className="border-b border-slate-200/80 bg-[var(--bg)]/60 backdrop-blur">
       <div className="shell">
         <div className="flex items-stretch overflow-x-auto">
           {STEPS.map((step) => {
