@@ -840,6 +840,8 @@ export default function App() {
           <p className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             Seluruh proses berjalan lokal di browser
+            <span className="text-slate-300" aria-hidden="true">/</span>
+            <span className="normal-case">build {typeof __BUILD_STAMP__ === 'string' ? __BUILD_STAMP__ : 'dev'}</span>
           </p>
         </div>
       </footer>

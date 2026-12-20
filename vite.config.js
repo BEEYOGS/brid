@@ -46,8 +46,17 @@ function localPhotoFolderPlugin() {
   }
 }
 
+const buildStamp = new Date().toLocaleString('id-ID', {
+  day: '2-digit',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Asia/Jakarta',
+})
+
 export default defineConfig({
   plugins: [react(), localPhotoFolderPlugin()],
+  define: { __BUILD_STAMP__: JSON.stringify(buildStamp) },
   server: { port: 5173, headers: isolationHeaders },
   preview: { headers: isolationHeaders },
   build: { chunkSizeWarningLimit: 4000 },
