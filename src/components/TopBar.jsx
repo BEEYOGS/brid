@@ -4,6 +4,7 @@ import { PopText } from './nyx/PopText'
 export default function TopBar({ onOpenHelp, onOpenCommands, theme = 'dark', onToggleTheme }) {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-[var(--bg)]/85 backdrop-blur-xl">
+      <div aria-hidden="true" className="h-0.5 w-full bg-[image:var(--gradient-brand)] opacity-90" />
       <div className="shell flex h-14 items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">

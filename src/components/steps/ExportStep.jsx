@@ -15,6 +15,7 @@ import {
 import { ProgressBar, Toggle } from '../ui'
 import { ShuffleLoader } from '../nyx/ShuffleLoader'
 import { NumberTicker } from '../magic/NumberTicker'
+import { ShimmerButton } from '../magic/ShimmerButton'
 import {
   ExportCancelledError,
   exportNames,
@@ -450,19 +451,14 @@ export default function ExportStep({
           </div>
 
           <div className="flex shrink-0 flex-col items-stretch gap-2 lg:items-end">
-            <button
-              type="button"
-              onClick={handlePdfZip}
-              disabled={busy || noCards}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[image:var(--gradient-brand)] px-5 py-3 text-sm font-semibold text-[var(--on-accent)] shadow-[var(--shadow-brand)] transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-brand-soft)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
-            >
+            <ShimmerButton onClick={handlePdfZip} disabled={busy || noCards} className="w-full lg:w-auto">
               {busy && progress.kind === 'pdf-zip' ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
                 <Download className="h-4 w-4" aria-hidden="true" />
               )}
               Download ZIP (PDF Multi-Halaman)
-            </button>
+            </ShimmerButton>
             <p className="text-center text-[10px] text-slate-400 lg:text-right">
               {cards.length > 0
                 ? `${selectedStudents.length} data dipilih · ${cards.length} kartu · ${pageCount} halaman`

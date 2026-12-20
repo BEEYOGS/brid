@@ -409,6 +409,19 @@ html.dark {
     transform: translateX(-50%);
   }
 }
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-rise {
+  animation: rise-in 380ms var(--motion-ease) both;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -418,7 +431,8 @@ html.dark {
   .animate-sheen,
   .animate-halo,
   .animate-float-soft,
-  .animate-gradient-text {
+  .animate-gradient-text,
+  .animate-rise {
     animation: none;
   }
   [class*='animation:halo-spin'],

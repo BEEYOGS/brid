@@ -667,8 +667,9 @@ export default function App() {
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-4">
                   <span
+                    key={stepMeta.id}
                     aria-hidden="true"
-                    className="numeral-outline mt-1 hidden select-none font-mono text-[44px] font-light leading-none tracking-tighter sm:block"
+                    className="numeral-outline animate-rise mt-1 hidden select-none font-mono text-[56px] font-light leading-none tracking-tighter sm:block lg:text-[64px]"
                   >
                     {String(stepMeta.id).padStart(2, '0')}
                   </span>
@@ -679,10 +680,11 @@ export default function App() {
                       <span>{STEPS.length} tahap</span>
                     </p>
                     <PopText
+                      key={stepMeta.id}
                       as="h2"
                       text={stepMeta.title}
                       hoverColor="var(--accent)"
-                      className="mt-1 text-[clamp(1.5rem,1rem+1.4vw,2.125rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-slate-900"
+                      className="animate-rise mt-1 text-[clamp(1.5rem,1rem+1.4vw,2.125rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-slate-900"
                     />
                     <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-slate-500">{stepMeta.description}</p>
                   </div>

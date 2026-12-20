@@ -3,6 +3,7 @@ import CardCanvas from './CardCanvas'
 import { Spinner, StatusBadge } from './ui'
 import { GlowCard } from './nyx/GlowCard'
 import { HaloRing } from './nyx/HaloRing'
+import { TiltCard } from './magic/TiltCard'
 import { cn, initialsOf } from '../lib/utils'
 
 export default function PreviewPanel({
@@ -62,15 +63,16 @@ export default function PreviewPanel({
           </div>
 
         <div className="p-4">
-          <div className="relative">
-            <span aria-hidden="true" className="absolute -left-1.5 -top-1.5 h-3 w-3 border-l border-t border-slate-300" />
-            <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 h-3 w-3 border-r border-t border-slate-300" />
-            <span aria-hidden="true" className="absolute -bottom-1.5 -left-1.5 h-3 w-3 border-b border-l border-slate-300" />
-            <span aria-hidden="true" className="absolute -bottom-1.5 -right-1.5 h-3 w-3 border-b border-r border-slate-300" />
-            <div
-              className="relative overflow-hidden rounded-sm bg-slate-100 shadow-inner ring-1 ring-black/10"
-              style={{ aspectRatio: '1028 / 650' }}
-            >
+          <TiltCard className="rounded-sm">
+            <div className="relative">
+              <span aria-hidden="true" className="absolute -left-1.5 -top-1.5 h-3 w-3 border-l border-t border-slate-300" />
+              <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 h-3 w-3 border-r border-t border-slate-300" />
+              <span aria-hidden="true" className="absolute -bottom-1.5 -left-1.5 h-3 w-3 border-b border-l border-slate-300" />
+              <span aria-hidden="true" className="absolute -bottom-1.5 -right-1.5 h-3 w-3 border-b border-r border-slate-300" />
+              <div
+                className="relative overflow-hidden rounded-sm bg-slate-100 shadow-inner ring-1 ring-black/10"
+                style={{ aspectRatio: '1028 / 650' }}
+              >
             {isFront ? (
               <>
                 <CardCanvas
@@ -105,8 +107,10 @@ export default function PreviewPanel({
                 Contoh data
               </span>
             )}
+              </div>
             </div>
-            <div className="mt-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400">
+          </TiltCard>
+          <div className="mt-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400">
               <span className="inline-flex items-center gap-1.5">
                 <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1">
                   <circle cx="6" cy="6" r="2.5" />
@@ -116,7 +120,6 @@ export default function PreviewPanel({
               </span>
               <span className="tabular-nums">87×55 mm · 300 ppi · 1028×650</span>
             </div>
-          </div>
 
           {error && isFront && (
             <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-[11px] leading-relaxed text-rose-700">
