@@ -25,6 +25,7 @@ import {
   runSingleImage,
 } from '../../lib/exporters'
 import { cn, formatBytes, formatNumber, nextFrame } from '../../lib/utils'
+import { analyzePreflight } from '../../lib/preflight'
 
 const INITIAL_PROGRESS = {
   running: false,
@@ -78,6 +79,10 @@ export default function ExportStep({
   const includeBack = Boolean(exportCfg.includeBack && hasBack)
   const pageCount = cards.length * (includeBack ? 2 : 1)
   const names = useMemo(() => exportNames(exportCfg, cards.length, pageCount), [exportCfg, cards.length, pageCount])
+
+  // Preflight cerdas: periksa masalah data sebelum dicetak.
+  const preflight = useMemo(() => analyzePreflight(selectedStudents), [selectedStudents])
+  const preflightIssues = preflight.issueCount
 
   const updateCfg = (patch) => onExportCfgChange(patch)
 
@@ -408,6 +413,73 @@ export default function ExportStep({
             </span>
           </div>
         )}
+      </div>
+
+      {/* PREFLIGHT */}
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
+          <span className="label-caps">Preflight</span>
+          <span
+            className={cn(
+              'inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider',
+              preflightIssues ? 'text-amber-600' : 'text-emerald-600',
+            )}
+          >
+            <span className={cn('h-1.5 w-1.5 rounded-full', preflightIssues ? 'bg-amber-500' : 'bg-emerald-500')} aria-hidden="true" />
+            {preflightIssues ? 'Perlu perhatian' : 'Bersih'}
+          </span>
+        </div>
+        <ul className="divide-y divide-slate-100">
+          {preflight.sharedPhotoCards > 0 && (
+            <li className="flex items-center gap-2.5 px-4 py-2 text-xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden="true" />
+              <span className="font-medium text-slate-700">Foto dipakai ganda</span>
+              <span className="ml-auto truncate pl-2 font-mono text-[10px] text-slate-500" title={preflight.sharedPhotoExample}>
+                {preflight.sharedPhotoCards} kartu · {preflight.sharedPhotoExample}
+              </span>
+            </li>
+          )}
+          {preflight.duplicateNims.length > 0 && (
+            <li className="flex items-center gap-2.5 px-4 py-2 text-xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+              <span className="font-medium text-slate-700">NIM ganda</span>
+              <span className="ml-auto truncate pl-2 font-mono text-[10px] text-slate-500">
+                {preflight.duplicateNims.slice(0, 3).map(([nim]) => nim).join(', ')}
+                {preflight.duplicateNims.length > 3 ? ` +${preflight.duplicateNims.length - 3}` : ''}
+              </span>
+            </li>
+          )}
+          {preflight.duplicateNames.length > 0 && (
+            <li className="flex items-center gap-2.5 px-4 py-2 text-xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-slate-400" aria-hidden="true" />
+              <span className="font-medium text-slate-700">Nama kembar</span>
+              <span className="ml-auto font-mono text-[10px] text-slate-500">{preflight.duplicateNames.length} nama</span>
+            </li>
+          )}
+          {preflight.withoutPhoto > 0 && (
+            <li className="flex items-center gap-2.5 px-4 py-2 text-xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+              <span className="font-medium text-slate-700">Tanpa foto</span>
+              <span className="ml-auto font-mono text-[10px] tabular-nums text-slate-500">
+                {preflight.withoutPhoto} · {exportCfg.skipMissing ? 'dilewati' : 'placeholder'}
+              </span>
+            </li>
+          )}
+          {preflight.review > 0 && (
+            <li className="flex items-center gap-2.5 px-4 py-2 text-xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+              <span className="font-medium text-slate-700">Belum diverifikasi</span>
+              <span className="ml-auto font-mono text-[10px] tabular-nums text-slate-500">{preflight.review} data</span>
+            </li>
+          )}
+          {preflightIssues === 0 && (
+            <li className="flex items-center gap-2.5 px-4 py-2 text-xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+              <span className="font-medium text-slate-700">Semua pemeriksaan lolos</span>
+              <span className="ml-auto font-mono text-[10px] uppercase tracking-wider text-emerald-600">Siap cetak</span>
+            </li>
+          )}
+        </ul>
       </div>
 
       {/* HERO PDF */}
