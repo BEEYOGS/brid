@@ -214,7 +214,7 @@ function drawPassportComposition(ctx, img, boxX, boxY, boxW, boxH, radius, metri
   const zoom = Math.max(0.8, Number(options.zoom) || 1.0)
   const offsetX = Number(options.offsetX) || 0
   const offsetY = Number(options.offsetY) || 0
-  const cropY = Math.min(1, Math.max(0, Number(options.cropY) ?? 0.12))
+  const cropY = Math.min(1, Math.max(0, Number.isFinite(Number(options.cropY)) ? Number(options.cropY) : 0.12))
 
   const iw = img?.naturalWidth || img?.width || 0
   const ih = img?.naturalHeight || img?.height || 0
@@ -270,7 +270,7 @@ export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radiu
   const zoom = Math.max(1.0, Number(options.zoom) || 1.0)
   const offsetX = Number(options.offsetX) || 0
   const offsetY = Number(options.offsetY) || 0
-  const cropY = Math.min(1, Math.max(0, Number(options.cropY) ?? 0.12))
+  const cropY = Math.min(1, Math.max(0, Number.isFinite(Number(options.cropY)) ? Number(options.cropY) : 0.12))
   const autoTrim = options.autoTrim !== false
 
   // 1) Coba komposisi pas foto cerdas (deteksi subjek berdasarkan warna background merah)
