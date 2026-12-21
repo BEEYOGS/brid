@@ -210,69 +210,6 @@ export function detectSubjectBounds(img) {
 export const autoCropRedMargin = detectSubjectBounds
 export const autoTrimRedMargin = detectSubjectBounds
 
-function drawPassportComposition(ctx, img, boxX, boxY, boxW, boxH, radius, metrics, options = {}) {
-  const zoom = Math.max(0.8, Number(options.zoom) || 1.0)
-  const offsetX = Number(options.offsetX) || 0
-  const offsetY = Number(options.offsetY) || 0
-  const cropY = Math.min(1, Math.max(0, Number.isFinite(Number(options.cropY)) ? Number(options.cropY) : 0.12))
-
-  const iw = img?.naturalWidth || img?.width || 0
-  const ih = img?.naturalHeight || img?.height || 0
-  if (!iw || !ih) return false
-
-  // Komposisi pas foto: tinggi kepala konsisten, wajah di tengah, ruang atas kepala.
-  // Lebih konservatif agar kepala tidak kepotong.
-  const headFraction = 0.50
-  const headroom = 0.08 + cropY * 0.18
-  let scale = ((headFraction * boxH) / metrics.headH) * zoom
-
-  // Pastikan gambar tetap menutupi kotak (no gaps) tapi jangan over-zoom
-  const minScale = Math.max(boxW / iw, boxH / ih)
-  if (scale < minScale) scale = minScale
-  const maxScale = minScale * 1.8
-  if (scale > maxScale) scale = maxScale
-
-  const drawW = iw * scale
-  const drawH = ih * scale
-
-  let dx = boxX + boxW / 2 - metrics.cx * scale + offsetX
-  let dy = boxY + headroom * boxH - metrics.top * scale + offsetY
-
-  // Clamp agar tidak ada celah kosong
-  const minDx = boxX + boxW - drawW
-  const maxDx = boxX
-  dx = Math.min(maxDx, Math.max(minDx, dx))
-
-  const minDy = boxY + boxH - drawH
-  const maxDy = boxY
-  dy = Math.min(maxDy, Math.max(minDy, dy))
-
-  // Safety: pastikan bagian atas kepala tidak terpotong kotak
-  const headTop = dy + metrics.top * scale
-  if (headTop < boxY - 2) {
-    dy = boxY + 2 - metrics.top * scale
-    // re-clamp bawah
-    if (dy > maxDy) dy = maxDy
-  }
-
-  ctx.save()
-  ctx.beginPath()
-  ctx.roundRect(boxX, boxY, boxW, boxH, radius)
-  ctx.clip()
-  ctx.drawImage(img, dx, dy, drawW, drawH)
-  ctx.restore()
-
-  // border
-  ctx.save()
-  ctx.beginPath()
-  ctx.roundRect(boxX, boxY, boxW, boxH, radius)
-  ctx.lineWidth = 4
-  ctx.strokeStyle = '#2B2B2B'
-  ctx.stroke()
-  ctx.restore()
-  return true
-}
-
 export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radius, options = {}) {
   if (!img || !(img.naturalWidth || img.width) || !(img.naturalHeight || img.height)) {
     return
@@ -284,17 +221,7 @@ export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radiu
   const cropY = Math.min(1, Math.max(0, Number.isFinite(Number(options.cropY)) ? Number(options.cropY) : 0.12))
   const autoTrim = options.autoTrim !== false
 
-  // 1) Coba komposisi pas foto cerdas (deteksi subjek berdasarkan warna background merah)
-  if (autoTrim) {
-    const metrics = measureSubjectByColor(img)
-    if (metrics) {
-      drawPassportComposition(ctx, img, boxX, boxY, boxW, boxH, radius, metrics, { zoom, offsetX, offsetY, cropY })
-      return
-    }
-  }
-
-  // 2) Fallback: strict cover + bottom anchor (tanpa deteksi)
-  const bleed = 2
+  // Sumber crop: auto-trim margin merah (bawah/kiri/kanan) agar pas foto penuh
   let crop = autoTrim
     ? detectSubjectBounds(img)
     : { sx: 0, sy: 0, sw: img.naturalWidth || img.width, sh: img.naturalHeight || img.height }
@@ -307,6 +234,8 @@ export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radiu
   ctx.roundRect(boxX, boxY, boxW, boxH, radius)
   ctx.clip()
 
+  // Strict cover (penuhi kotak, tidak ada celah)
+  const bleed = 2
   const scaleX = (boxW + bleed * 2) / crop.sw
   const scaleY = (boxH + bleed * 2) / crop.sh
   const finalScale = Math.max(scaleX, scaleY) * zoom
@@ -314,11 +243,14 @@ export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radiu
   const drawW = crop.sw * finalScale
   const drawH = crop.sh * finalScale
 
+  // X: tengah
   let dx = boxX + (boxW - drawW) / 2 + offsetX
-  const bottomAnchoredY = (boxY + boxH + bleed) - drawH
-  const headroomShift = cropY * boxH * 0.28
-  let dy = bottomAnchoredY + headroomShift + offsetY
 
+  // Y: dikontrol cropY (0 = condong ke atas/kepala aman, 1 = condong ke bawah)
+  // default 0.12 memberi sedikit ruang kepala tanpa memotong bawah jas
+  let dy = boxY + (boxH - drawH) * cropY + offsetY
+
+  // Clamp agar tidak ada celah kosong
   const minDx = boxX + boxW - drawW + bleed
   const maxDx = boxX - bleed
   dx = Math.min(maxDx, Math.max(minDx, dx))
@@ -330,6 +262,7 @@ export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radiu
   ctx.drawImage(img, crop.sx, crop.sy, crop.sw, crop.sh, dx, dy, drawW, drawH)
   ctx.restore()
 
+  // Border di atas foto
   ctx.save()
   ctx.beginPath()
   ctx.roundRect(boxX, boxY, boxW, boxH, radius)
