@@ -210,6 +210,58 @@ export function detectSubjectBounds(img) {
 export const autoCropRedMargin = detectSubjectBounds
 export const autoTrimRedMargin = detectSubjectBounds
 
+function drawPassportComposition(ctx, img, boxX, boxY, boxW, boxH, radius, metrics, options = {}) {
+  const zoom = Math.max(0.8, Number(options.zoom) || 1.0)
+  const offsetX = Number(options.offsetX) || 0
+  const offsetY = Number(options.offsetY) || 0
+  const cropY = Math.min(1, Math.max(0, Number(options.cropY) ?? 0.12))
+
+  const iw = img?.naturalWidth || img?.width || 0
+  const ih = img?.naturalHeight || img?.height || 0
+  if (!iw || !ih) return false
+
+  // Komposisi pas foto: tinggi kepala konsisten, wajah di tengah, ruang atas kepala.
+  const headFraction = 0.56
+  const headroom = 0.06 + cropY * 0.22
+  let scale = ((headFraction * boxH) / metrics.headH) * zoom
+
+  // Pastikan gambar tetap menutupi kotak (no gaps)
+  const minScale = Math.max(boxW / iw, boxH / ih)
+  if (scale < minScale) scale = minScale
+
+  const drawW = iw * scale
+  const drawH = ih * scale
+
+  let dx = boxX + boxW / 2 - metrics.cx * scale + offsetX
+  let dy = boxY + headroom * boxH - metrics.top * scale + offsetY
+
+  // Clamp agar tidak ada celah kosong
+  const minDx = boxX + boxW - drawW
+  const maxDx = boxX
+  dx = Math.min(maxDx, Math.max(minDx, dx))
+
+  const minDy = boxY + boxH - drawH
+  const maxDy = boxY
+  dy = Math.min(maxDy, Math.max(minDy, dy))
+
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(boxX, boxY, boxW, boxH, radius)
+  ctx.clip()
+  ctx.drawImage(img, dx, dy, drawW, drawH)
+  ctx.restore()
+
+  // border
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(boxX, boxY, boxW, boxH, radius)
+  ctx.lineWidth = 4
+  ctx.strokeStyle = '#2B2B2B'
+  ctx.stroke()
+  ctx.restore()
+  return true
+}
+
 export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radius, options = {}) {
   if (!img || !(img.naturalWidth || img.width) || !(img.naturalHeight || img.height)) {
     return
@@ -218,18 +270,28 @@ export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radiu
   const zoom = Math.max(1.0, Number(options.zoom) || 1.0)
   const offsetX = Number(options.offsetX) || 0
   const offsetY = Number(options.offsetY) || 0
-  const cropY = Math.min(1, Math.max(0, Number(options.cropY) || 0))
-  const bleed = 2
+  const cropY = Math.min(1, Math.max(0, Number(options.cropY) ?? 0.12))
+  const autoTrim = options.autoTrim !== false
 
-  let crop = options.autoTrim === false
-    ? { sx: 0, sy: 0, sw: img.naturalWidth || img.width, sh: img.naturalHeight || img.height }
-    : detectSubjectBounds(img)
+  // 1) Coba komposisi pas foto cerdas (deteksi subjek berdasarkan warna background merah)
+  if (autoTrim) {
+    const metrics = measureSubjectByColor(img)
+    if (metrics) {
+      drawPassportComposition(ctx, img, boxX, boxY, boxW, boxH, radius, metrics, { zoom, offsetX, offsetY, cropY })
+      return
+    }
+  }
+
+  // 2) Fallback: strict cover + bottom anchor (tanpa deteksi)
+  const bleed = 2
+  let crop = autoTrim
+    ? detectSubjectBounds(img)
+    : { sx: 0, sy: 0, sw: img.naturalWidth || img.width, sh: img.naturalHeight || img.height }
   if (!crop || crop.sw <= 0 || crop.sh <= 0) {
     crop = { sx: 0, sy: 0, sw: img.naturalWidth || img.width, sh: img.naturalHeight || img.height }
   }
 
   ctx.save()
-
   ctx.beginPath()
   ctx.roundRect(boxX, boxY, boxW, boxH, radius)
   ctx.clip()
@@ -241,16 +303,11 @@ export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radiu
   const drawW = crop.sw * finalScale
   const drawH = crop.sh * finalScale
 
-  // X: tengah
   let dx = boxX + (boxW - drawW) / 2 + offsetX
-
-  // Y: anchor bawah (jas menempel ke bingkai bawah) + cropY untuk menambah ruang kepala
-  // cropY=0 => paling bawah (default spec), cropY lebih besar => geser turun = ruang kepala lebih banyak
   const bottomAnchoredY = (boxY + boxH + bleed) - drawH
   const headroomShift = cropY * boxH * 0.28
   let dy = bottomAnchoredY + headroomShift + offsetY
 
-  // Clamp agar tidak ada celah kosong
   const minDx = boxX + boxW - drawW + bleed
   const maxDx = boxX - bleed
   dx = Math.min(maxDx, Math.max(minDx, dx))
@@ -259,12 +316,7 @@ export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radiu
   const maxDy = boxY - bleed
   dy = Math.min(maxDy, Math.max(minDy, dy))
 
-  ctx.drawImage(
-    img,
-    crop.sx, crop.sy, crop.sw, crop.sh,
-    dx, dy, drawW, drawH
-  )
-
+  ctx.drawImage(img, crop.sx, crop.sy, crop.sw, crop.sh, dx, dy, drawW, drawH)
   ctx.restore()
 
   ctx.save()
@@ -398,6 +450,144 @@ function measureSubjectUncached(img) {
  * tinggi kepala seragam antar foto, kepala di tengah, ada ruang di atas kepala.
  * `cropY` (0..1) menggeser posisi vertikal (0 = kepala paling atas).
  */
+const subjectColorMetricsCache = new WeakMap()
+
+export function measureSubjectByColor(img) {
+  if (img && typeof img === 'object' && subjectColorMetricsCache.has(img)) return subjectColorMetricsCache.get(img)
+  const metrics = measureSubjectByColorUncached(img)
+  if (img && typeof img === 'object') subjectColorMetricsCache.set(img, metrics)
+  return metrics
+}
+
+function measureSubjectByColorUncached(img) {
+  const iw = img?.naturalWidth || img?.width || 0
+  const ih = img?.naturalHeight || img?.height || 0
+  if (!iw || !ih) return null
+
+  const maxDim = 320
+  const scaleDown = Math.min(1, maxDim / Math.max(iw, ih))
+  const sw = Math.max(1, Math.round(iw * scaleDown))
+  const sh = Math.max(1, Math.round(ih * scaleDown))
+
+  const canvas = document.createElement('canvas')
+  canvas.width = sw
+  canvas.height = sh
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return null
+  ctx.drawImage(img, 0, 0, sw, sh)
+
+  let data
+  try {
+    data = ctx.getImageData(0, 0, sw, sh).data
+  } catch {
+    return null
+  }
+
+  const getPixel = (x, y) => {
+    const cx = Math.max(0, Math.min(sw - 1, x))
+    const cy = Math.max(0, Math.min(sh - 1, y))
+    const i = (cy * sw + cx) * 4
+    return [data[i], data[i + 1], data[i + 2]]
+  }
+
+  const samples = [
+    getPixel(2, 2), getPixel(sw - 3, 2),
+    getPixel(2, sh - 3), getPixel(sw - 3, sh - 3),
+    getPixel(Math.floor(sw / 2), 2), getPixel(Math.floor(sw / 2), sh - 3),
+  ]
+  const bgR = samples.reduce((a, p) => a + p[0], 0) / samples.length
+  const bgG = samples.reduce((a, p) => a + p[1], 0) / samples.length
+  const bgB = samples.reduce((a, p) => a + p[2], 0) / samples.length
+
+  const isBg = (x, y) => {
+    const [r, g, b] = getPixel(x, y)
+    return Math.hypot(r - bgR, g - bgG, b - bgB) < 45
+  }
+
+  const rowW = new Float32Array(sh)
+  const rowMin = new Int32Array(sh).fill(-1)
+  const rowMax = new Int32Array(sh).fill(-1)
+  for (let y = 0; y < sh; y += 1) {
+    let count = 0
+    let minX = -1
+    let maxX = -1
+    for (let x = 0; x < sw; x += 1) {
+      if (!isBg(x, y)) {
+        count += 1
+        if (minX < 0) minX = x
+        maxX = x
+      }
+    }
+    rowW[y] = count
+    rowMin[y] = minX
+    rowMax[y] = maxX
+  }
+
+  const k = Math.max(3, (sh / 40) | 1)
+  const smooth = new Float32Array(sh)
+  const half = k >> 1
+  for (let y = 0; y < sh; y += 1) {
+    let sum = 0
+    let cnt = 0
+    for (let d = -half; d <= half; d += 1) {
+      const yy = y + d
+      if (yy < 0 || yy >= sh) continue
+      sum += rowW[yy]
+      cnt += 1
+    }
+    smooth[y] = sum / cnt
+  }
+
+  let top = -1
+  let bottom = -1
+  for (let y = 0; y < sh; y += 1) {
+    if (smooth[y] > 2) {
+      if (top < 0) top = y
+      bottom = y
+    }
+  }
+  if (top < 0 || bottom - top < 8) return null
+
+  const bodyH = bottom - top
+  let headMax = 0
+  for (let y = top; y <= bottom; y += 1) headMax = Math.max(headMax, smooth[y])
+  if (headMax < 3) return null
+  if (headMax > sw * 0.92 && bodyH > sh * 0.9) return null
+
+  const lo = top + Math.round(bodyH * 0.12)
+  const hi = top + Math.round(bodyH * 0.55)
+  let neck = -1
+  for (let y = lo + 2; y < hi - 2; y += 1) {
+    if (smooth[y] < headMax * 0.8 && smooth[y] <= smooth[y - 2] && smooth[y] <= smooth[y + 2]) {
+      neck = y
+      break
+    }
+  }
+  if (neck < 0) neck = top + Math.round(bodyH * 0.38)
+
+  let headW = 0
+  const centers = []
+  for (let y = top; y < neck; y += 1) {
+    headW = Math.max(headW, smooth[y])
+    if (rowMin[y] >= 0) centers.push((rowMin[y] + rowMax[y]) / 2)
+  }
+  centers.sort((a, b) => a - b)
+  const cx = centers.length ? centers[Math.floor(centers.length / 2)] : sw / 2
+  const headH = Math.max(neck - top, headW * 1.3)
+
+  const inv = 1 / scaleDown
+  return {
+    top: top * inv,
+    bottom: bottom * inv,
+    neck: neck * inv,
+    headW: headW * inv,
+    headH: headH * inv,
+    cx: cx * inv,
+    width: iw,
+    height: ih,
+  }
+}
+
 export function drawCutoutCover(ctx, img, x, y, w, h, cropY = 0) {
   const { w: iw, h: ih } = imageSize(img)
   if (!iw || !ih) return
