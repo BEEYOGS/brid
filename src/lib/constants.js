@@ -37,6 +37,7 @@ export const DEFAULT_LAYOUT = {
 
 export const DEFAULT_PHOTO_CFG = {
   enableBgRemoval: false,
+  autoTrim: true,
   mode: 'fast',
   tolerance: 40,
   bgColor: '#9E2226',

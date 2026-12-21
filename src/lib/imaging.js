@@ -218,6 +218,7 @@ export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radiu
   const zoom = Math.max(1.0, Number(options.zoom) || 1.0)
   const offsetX = Number(options.offsetX) || 0
   const offsetY = Number(options.offsetY) || 0
+  const cropY = Math.min(1, Math.max(0, Number(options.cropY) || 0))
   const bleed = 2
 
   let crop = options.autoTrim === false
@@ -240,11 +241,23 @@ export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radiu
   const drawW = crop.sw * finalScale
   const drawH = crop.sh * finalScale
 
+  // X: tengah
   let dx = boxX + (boxW - drawW) / 2 + offsetX
-  let dy = (boxY + boxH + bleed) - drawH + offsetY
 
-  dx = Math.min(boxX - bleed, Math.max(boxX + boxW - drawW + bleed, dx))
-  dy = Math.min(boxY - bleed, Math.max(boxY + boxH - drawH + bleed, dy))
+  // Y: anchor bawah (jas menempel ke bingkai bawah) + cropY untuk menambah ruang kepala
+  // cropY=0 => paling bawah (default spec), cropY lebih besar => geser turun = ruang kepala lebih banyak
+  const bottomAnchoredY = (boxY + boxH + bleed) - drawH
+  const headroomShift = cropY * boxH * 0.28
+  let dy = bottomAnchoredY + headroomShift + offsetY
+
+  // Clamp agar tidak ada celah kosong
+  const minDx = boxX + boxW - drawW + bleed
+  const maxDx = boxX - bleed
+  dx = Math.min(maxDx, Math.max(minDx, dx))
+
+  const minDy = boxY + boxH - drawH + bleed
+  const maxDy = boxY - bleed
+  dy = Math.min(maxDy, Math.max(minDy, dy))
 
   ctx.drawImage(
     img,

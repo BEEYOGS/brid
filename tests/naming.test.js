@@ -92,6 +92,7 @@ test('normalizeLayout: nilai default sesuai spesifikasi & clamp input ekstrem', 
 test('normalizePhotoCfg: default maroon & clamp toleransi/crop', () => {
   assert.deepEqual(normalizePhotoCfg(null), {
     enableBgRemoval: false,
+    autoTrim: true,
     mode: 'fast',
     tolerance: 40,
     bgColor: '#9E2226',
@@ -103,6 +104,7 @@ test('normalizePhotoCfg: default maroon & clamp toleransi/crop', () => {
   })
   assert.deepEqual(normalizePhotoCfg({ mode: 'ai', tolerance: 999, bgColor: 'db1514', cropY: -1 }), {
     enableBgRemoval: false,
+    autoTrim: true,
     mode: 'ai',
     tolerance: 100,
     bgColor: '#DB1514',
