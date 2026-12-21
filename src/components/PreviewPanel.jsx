@@ -148,6 +148,22 @@ export default function PreviewPanel({
               <span className="italic">Belum ada foto — placeholder dipakai</span>
             )}
           </div>
+          <div className="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3">
+            <div>
+              <p className="font-mono text-[9px] uppercase tracking-wider text-slate-400">Mode</p>
+              <p className="mt-0.5 text-[11px] font-medium text-slate-700">
+                {!photoCfg?.enableBgRemoval ? 'Foto Asli' : photoCfg?.mode === 'ai' ? 'AI Cutout' : 'Cutout Cepat'}
+              </p>
+            </div>
+            <div>
+              <p className="font-mono text-[9px] uppercase tracking-wider text-slate-400">Zoom</p>
+              <p className="mt-0.5 text-[11px] font-medium text-slate-700">{Number(photoCfg?.zoom ?? 1).toFixed(2)}x</p>
+            </div>
+            <div>
+              <p className="font-mono text-[9px] uppercase tracking-wider text-slate-400">Posisi Y</p>
+              <p className="mt-0.5 text-[11px] font-medium text-slate-700">{Math.round((photoCfg?.cropY ?? 0.12) * 100)}%</p>
+            </div>
+          </div>
         </div>
       </div>
 

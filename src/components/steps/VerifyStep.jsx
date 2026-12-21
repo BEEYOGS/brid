@@ -3,6 +3,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Crop,
+  Image as ImageIcon,
   Info,
   Loader2,
   Palette,
@@ -12,7 +13,7 @@ import {
 } from 'lucide-react'
 import { ColorInput, ProgressBar } from '../ui'
 import { ShuffleLoader } from '../nyx/ShuffleLoader'
-import { CARD, PHOTO_COLOR_PRESETS, STATUS_META } from '../../lib/constants'
+import { CARD, DEFAULT_PHOTO_CFG, PHOTO_COLOR_PRESETS, STATUS_META } from '../../lib/constants'
 import { renderCard, loadImage } from '../../lib/imaging'
 import { getCutout } from '../../lib/background'
 import { countStatuses } from '../../lib/matching'
@@ -118,7 +119,8 @@ export default function VerifyStep({
   const thumbsRef = useRef({})
 
   const stats = useMemo(() => countStatuses(students), [students])
-  const isAi = photoCfg.mode === 'ai'
+  const isAi = photoCfg.enableBgRemoval && photoCfg.mode === 'ai'
+  const bgRemovalOn = Boolean(photoCfg.enableBgRemoval)
 
   useEffect(() => {
     setVisibleCount(24)
@@ -228,6 +230,11 @@ export default function VerifyStep({
     photoCfg.tolerance,
     photoCfg.bgColor,
     photoCfg.cropY,
+    photoCfg.zoom,
+    photoCfg.offsetX,
+    photoCfg.offsetY,
+    photoCfg.autoTrim,
+    photoCfg.enableBgRemoval,
     fontsReady,
     reloadNonce,
   ])
@@ -248,13 +255,13 @@ export default function VerifyStep({
 
   const renderPercent = renderState.total ? (renderState.done / renderState.total) * 100 : 0
 
-  const modeCard = (mode, icon, title, description, badge) => {
+  const modeCard = (mode, icon, title, description, badge, opts = {}) => {
     const Icon = icon
-    const active = photoCfg.mode === mode
+    const active = opts.active ?? (photoCfg.enableBgRemoval && photoCfg.mode === mode)
     return (
       <button
         type="button"
-        onClick={() => onPhotoCfgChange({ ...photoCfg, mode })}
+        onClick={() => onPhotoCfgChange({ ...photoCfg, mode, enableBgRemoval: opts.enableBgRemoval ?? true })}
         aria-pressed={active}
         className={cn(
           'relative flex h-full flex-col rounded-lg border p-3 text-left transition',
@@ -284,7 +291,6 @@ export default function VerifyStep({
         </div>
         <span className="mt-2 text-sm font-semibold text-slate-900">{title}</span>
         <span className="mt-0.5 text-[11px] leading-relaxed text-slate-500">{description}</span>
-        {active && badge && <span className="mt-1.5 font-mono text-[9px] uppercase tracking-wider text-brand-700">{badge}</span>}
       </button>
     )
   }
@@ -304,12 +310,21 @@ export default function VerifyStep({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            {modeCard('fast', Zap, 'Mode Cepat', 'Hapus latar polos dengan cepat. Bekerja offline, cocok untuk pratinjau.', 'Instan')}
-            {modeCard('ai', Sparkles, 'Mode AI', 'Hasil terbaik untuk rambut dan tepi foto. Model diunduh sekali, butuh internet.', 'Model ±40 MB')}
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {modeCard('fast', ImageIcon, 'Foto Asli', 'Pakai foto apa adanya (disarankan bila foto sudah berlatar merah).', 'Default', { active: !bgRemovalOn, enableBgRemoval: false })}
+            {modeCard('fast', Zap, 'Hapus Latar Cepat', 'Hapus latar polos otomatis. Cocok untuk foto latar seragam.', 'Instan', { enableBgRemoval: true })}
+            {modeCard('ai', Sparkles, 'Hapus Latar AI', 'Hasil terbaik untuk rambut/tepi. Model diunduh sekali (butuh internet).', '±40 MB', { enableBgRemoval: true })}
           </div>
 
-          {isAi ? (
+          {!bgRemovalOn ? (
+            <div className="mt-3 flex items-start gap-2 rounded-lg border border-emerald-200/70 bg-emerald-50/40 p-3 text-[11px] leading-relaxed text-emerald-900">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+              <span>
+                Mode <b>Foto Asli</b> aktif: foto tidak dipotong background-nya. Cocok untuk foto yang sudah berlatar merah.
+                Gunakan slider posisi/zoom di bawah untuk merapikan pas foto.
+              </span>
+            </div>
+          ) : isAi ? (
             <div className="mt-3 flex items-start gap-2 rounded-lg border border-brand-200/70 bg-brand-50/40 p-3 text-[11px] leading-relaxed text-brand-900">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden="true" />
               <span>
@@ -318,7 +333,7 @@ export default function VerifyStep({
               </span>
             </div>
           ) : (
-            <div className={cn('mt-4', isAi && 'opacity-50')}>
+            <div className="mt-4">
               <div className="mb-1.5 flex items-center justify-between">
                 <label htmlFor="tolerance" className="text-xs font-medium text-slate-700">
                   Toleransi hapus latar
@@ -334,7 +349,6 @@ export default function VerifyStep({
                 max={100}
                 step={1}
                 value={photoCfg.tolerance}
-                disabled={isAi}
                 onChange={(event) => onPhotoCfgChange({ ...photoCfg, tolerance: Number(event.target.value) })}
                 className="h-1.5 w-full cursor-pointer accent-brand-600"
               />
@@ -367,14 +381,25 @@ export default function VerifyStep({
 
         {/* Color & crop */}
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="mb-3 flex items-center gap-2.5">
-            <div className="icon-chip">
-              <Palette className="h-4 w-4" aria-hidden="true" />
+          <div className="mb-3 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="icon-chip">
+                <Palette className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">Warna Latar &amp; Posisi Kepala</h3>
+                <p className="label-caps !text-[10px]">Atur posisi paspor agar tidak kepotong</p>
+              </div>
             </div>
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900">Warna Latar &amp; Posisi Kepala</h3>
-              <p className="label-caps !text-[10px]">Default merah maroon #9E2226</p>
-            </div>
+            <button
+              type="button"
+              onClick={() => onPhotoCfgChange({ ...DEFAULT_PHOTO_CFG })}
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+              title="Kembalikan pengaturan foto ke default"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              Reset
+            </button>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -601,27 +626,50 @@ export default function VerifyStep({
             </div>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            {FILTERS.map((item) => {
-              const active = filter === item.key
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => setFilter(item.key)}
-                  aria-pressed={active}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[10px] uppercase tracking-wider transition',
-                    active
-                      ? 'border-transparent bg-slate-900 text-white'
-                      : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50',
-                  )}
-                >
-                  {item.label}
-                  <span className={cn('tabular-nums', active ? 'text-white/70' : 'text-slate-400')}>{filterCounts[item.key]}</span>
-                </button>
-              )
-            })}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {FILTERS.map((item) => {
+                const active = filter === item.key
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setFilter(item.key)}
+                    aria-pressed={active}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[10px] uppercase tracking-wider transition',
+                      active
+                        ? 'border-transparent bg-slate-900 text-white'
+                        : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50',
+                    )}
+                  >
+                    {item.label}
+                    <span className={cn('tabular-nums', active ? 'text-white/70' : 'text-slate-400')}>{filterCounts[item.key]}</span>
+                  </button>
+                )
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                const missing = students.filter((s) => s.status === 'missing' || !s.photo)
+                if (!missing.length) {
+                  notify?.('Semua mahasiswa sudah punya foto.', 'success')
+                  return
+                }
+                const text = missing.map((s, i) => `${i + 1}. ${s.nama}${s.nim ? ` (${s.nim})` : ''}`).join('\n')
+                try {
+                  await navigator.clipboard.writeText(text)
+                  notify?.(`${missing.length} nama tanpa foto disalin.`, 'success')
+                } catch {
+                  window.prompt('Salin daftar nama tanpa foto:', text)
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+              title="Salin daftar mahasiswa yang belum punya foto"
+            >
+              Salin nama tanpa foto
+            </button>
           </div>
         </div>
 

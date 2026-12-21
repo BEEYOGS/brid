@@ -758,6 +758,15 @@ export default function DataStep({
                   <span className="text-slate-300" aria-hidden="true">/</span>
                   <button
                     type="button"
+                    onClick={() => onSelectedIdsChange(new Set(students.filter((s) => s.status === 'exact' || s.status === 'manual').map((s) => s.id)))}
+                    className="font-medium text-emerald-700 hover:underline"
+                    title="Pilih hanya mahasiswa yang fotonya sudah cocok"
+                  >
+                    Pilih yang siap
+                  </button>
+                  <span className="text-slate-300" aria-hidden="true">/</span>
+                  <button
+                    type="button"
                     onClick={() => {
                       const previous = new Set(selectedIds)
                       onSelectedIdsChange(new Set())

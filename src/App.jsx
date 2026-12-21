@@ -669,6 +669,14 @@ export default function App() {
   const stepMeta = STEPS.find((s) => s.id === step) || STEPS[0]
   const backDisabled = step === 1
   const nextDisabled = step === 2 && !hasStudents
+  const selectedCount = useMemo(() => {
+    let n = 0
+    for (const s of students) if (selectedIds.has(s.id)) n++
+    return n
+  }, [students, selectedIds])
+  const readyCount = (matchStats?.auto || 0) + (matchStats?.manual || 0)
+  const missingCount = matchStats?.missing || 0
+  const completionPct = hasStudents ? Math.round((readyCount / students.length) * 100) : 0
 
   return (
     <div className="relative min-h-screen">
@@ -690,7 +698,7 @@ export default function App() {
       <main id="konten" className="shell scroll-mt-24 pb-32 pt-8 lg:pt-10">
         <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
           <section className="min-w-0 space-y-6">
-            <div className="pb-6">
+            <div className="pb-2">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div className="min-w-0">
                   <p className="label-caps flex items-center gap-2">
@@ -732,6 +740,84 @@ export default function App() {
                     <span className="tabular-nums">{formatNumber(students.length)} mhs</span>
                   </div>
                 )}
+              </div>
+
+              {/* Stepper cepat */}
+              <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {STEPS.map((item) => {
+                  const active = item.id === step
+                  const done = item.id < step
+                  const locked = item.id >= 3 && !hasStudents
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => !locked && goToStep(item.id)}
+                      disabled={locked}
+                      className={cn(
+                        'group relative flex items-center gap-3 rounded-xl border px-3 py-3 text-left transition',
+                        active
+                          ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] shadow-[var(--shadow-soft)]'
+                          : done
+                            ? 'border-emerald-200/70 bg-emerald-50/50 dark:border-emerald-500/20 dark:bg-emerald-500/5'
+                            : 'border-slate-200/70 bg-white/60 hover:bg-white dark:bg-white/[0.03]',
+                        locked && 'cursor-not-allowed opacity-50',
+                      )}
+                      aria-current={active ? 'step' : undefined}
+                    >
+                      <span
+                        className={cn(
+                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-semibold',
+                          active
+                            ? 'bg-[image:var(--gradient-brand)] text-[var(--on-accent)]'
+                            : done
+                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                              : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300',
+                        )}
+                      >
+                        {done ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : `0${item.id}`}
+                      </span>
+                      <span className="min-w-0">
+                        <span className={cn('block truncate text-[12px] font-semibold', active ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-200')}>
+                          {item.short}
+                        </span>
+                        <span className="block truncate font-mono text-[9px] uppercase tracking-[0.12em] text-slate-500">
+                          {active ? 'Sedang aktif' : done ? 'Selesai' : locked ? 'Butuh data' : 'Siap'}
+                        </span>
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              {/* Ringkasan status */}
+              <div className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
+                <div className="rounded-xl border border-slate-200/70 bg-white/70 px-4 py-3 backdrop-blur dark:bg-white/[0.03]">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">Mahasiswa</p>
+                  <p className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{formatNumber(students.length)}</p>
+                  <p className="mt-1 text-[11px] text-slate-500">{excel ? excel.fileName : 'Belum ada data'}</p>
+                </div>
+                <div className="rounded-xl border border-slate-200/70 bg-white/70 px-4 py-3 backdrop-blur dark:bg-white/[0.03]">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">Siap Cetak</p>
+                  <p className="mt-1 text-2xl font-semibold tracking-tight text-emerald-600">{formatNumber(readyCount)}</p>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+                    <div className="h-full rounded-full bg-[image:var(--gradient-brand)] transition-all" style={{ width: `${completionPct}%` }} />
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-500">{completionPct}% foto cocok</p>
+                </div>
+                <div className="rounded-xl border border-slate-200/70 bg-white/70 px-4 py-3 backdrop-blur dark:bg-white/[0.03]">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">Perlu Cek</p>
+                  <p className={cn('mt-1 text-2xl font-semibold tracking-tight', missingCount ? 'text-amber-600' : 'text-slate-900')}>{formatNumber(missingCount)}</p>
+                  <p className="mt-1 text-[11px] text-slate-500">Belum ada foto / duplikat</p>
+                </div>
+                <div className="rounded-xl border border-slate-200/70 bg-white/70 px-4 py-3 backdrop-blur dark:bg-white/[0.03]">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">Foto / Dipilih</p>
+                  <p className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
+                    {formatNumber(allPhotos.length)}
+                    <span className="ml-1 text-base font-medium text-slate-400">/ {formatNumber(selectedCount)}</span>
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-500">{folder.name ? `Folder: ${folder.name}` : 'Folder belum dipilih'}</p>
+                </div>
               </div>
             </div>
 
