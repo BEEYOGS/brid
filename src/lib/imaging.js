@@ -103,6 +103,56 @@ export function drawFittedPhoto(ctx, img, boxX, boxY, boxW, boxH, radius, option
   ctx.restore()
 }
 
+/**
+ * Menggambar pas foto ke dalam bingkai KTM dengan jaminan:
+ * 1. FULL BLEED (100% penuh, tidak ada celah merah/putih di pinggir atau bawah)
+ * 2. BOTTOM-ANCHOR (Bagian bawah jas selalu menempel rapat ke garis bingkai bawah)
+ * 3. ANTI-GEPENG (Rasio asli foto selalu dijaga)
+ */
+export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radius, options = {}) {
+  const zoom = Math.max(1.0, options.zoom ?? 1.0)
+  const offsetX = options.offsetX ?? 0
+  const offsetY = options.offsetY ?? 0
+  const bleed = options.bottomBleed ?? 2
+
+  ctx.save()
+
+  ctx.beginPath()
+  ctx.roundRect(boxX, boxY, boxW, boxH, radius)
+  ctx.clip()
+
+  const scaleX = (boxW + bleed * 2) / img.naturalWidth
+  const scaleY = (boxH + bleed * 2) / img.naturalHeight
+  const baseScale = Math.max(scaleX, scaleY)
+  const finalScale = baseScale * zoom
+
+  const drawW = img.naturalWidth * finalScale
+  const drawH = img.naturalHeight * finalScale
+
+  let dx = boxX + (boxW - drawW) / 2 + offsetX
+  let dy = (boxY + boxH + bleed) - drawH + offsetY
+
+  const minDx = boxX + boxW - drawW + bleed
+  const maxDx = boxX - bleed
+  dx = Math.min(maxDx, Math.max(minDx, dx))
+
+  const minDy = boxY + boxH - drawH + bleed
+  const maxDy = boxY - bleed
+  dy = Math.min(maxDy, Math.max(minDy, dy))
+
+  ctx.drawImage(img, dx, dy, drawW, drawH)
+
+  ctx.restore()
+
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(boxX, boxY, boxW, boxH, radius)
+  ctx.lineWidth = 4
+  ctx.strokeStyle = '#2B2B2B'
+  ctx.stroke()
+  ctx.restore()
+}
+
 /** Menggambar gambar dengan mode object-fit: cover, dipotong dari tengah */
 export function drawCoverImage(ctx, img, x, y, w, h) {
   const { w: iw, h: ih } = imageSize(img)
@@ -290,21 +340,18 @@ function drawPhotoBox(ctx, layout, cutout, photoCfg, W, H, scale, photoImg) {
   if (cutout) {
     drawCutoutCover(ctx, cutout, px, py, pw, ph, photoCfg?.cropY ?? 0)
   } else if (photoImg && photoCfg?.enableBgRemoval === false) {
-    drawFittedPhoto(ctx, photoImg, px, py, pw, ph, radius, {
+    drawPerfectPassportPhoto(ctx, photoImg, px, py, pw, ph, radius, {
       zoom: photoCfg?.zoom ?? 1.0,
       offsetX: photoCfg?.offsetX ?? 0,
       offsetY: photoCfg?.offsetY ?? 0,
-      alignY: photoCfg?.alignY ?? 0.12,
     })
-    // border sudah digambar oleh drawFittedPhoto; lewati border di bawah
     ctx.restore()
     return
   } else if (photoImg) {
-    drawFittedPhoto(ctx, photoImg, px, py, pw, ph, radius, {
+    drawPerfectPassportPhoto(ctx, photoImg, px, py, pw, ph, radius, {
       zoom: photoCfg?.zoom ?? 1.0,
       offsetX: photoCfg?.offsetX ?? 0,
       offsetY: photoCfg?.offsetY ?? 0,
-      alignY: photoCfg?.alignY ?? 0.12,
     })
     ctx.restore()
     return
