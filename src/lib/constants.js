@@ -36,10 +36,15 @@ export const DEFAULT_LAYOUT = {
 }
 
 export const DEFAULT_PHOTO_CFG = {
+  enableBgRemoval: false,
   mode: 'fast',
   tolerance: 40,
   bgColor: '#9E2226',
   cropY: 0.12,
+  zoom: 1.0,
+  offsetX: 0,
+  offsetY: 0,
+  alignY: 0.12,
 }
 
 export const DEFAULT_EXPORT_CFG = {

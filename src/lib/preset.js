@@ -44,10 +44,15 @@ export function normalizePhotoCfg(input) {
   const base = { ...DEFAULT_PHOTO_CFG }
   if (!input || typeof input !== 'object') return base
   return {
+    enableBgRemoval: input.enableBgRemoval === true,
     mode: input.mode === 'ai' ? 'ai' : 'fast',
     tolerance: clamp(toNumber(input.tolerance, base.tolerance), 0, 100),
     bgColor: normalizeHexColor(input.bgColor, base.bgColor),
     cropY: clamp(toNumber(input.cropY, base.cropY), 0, 1),
+    zoom: clamp(toNumber(input.zoom, base.zoom), 0.8, 1.5),
+    offsetX: toNumber(input.offsetX, base.offsetX),
+    offsetY: toNumber(input.offsetY, base.offsetY),
+    alignY: clamp(toNumber(input.alignY, base.alignY), 0, 0.5),
   }
 }
 

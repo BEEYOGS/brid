@@ -50,6 +50,59 @@ function imageSize(img) {
   }
 }
 
+/**
+ * Menggambar foto ke dalam kotak rounded rectangle dengan rapi (tidak gepeng & tidak potong kepala)
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {HTMLImageElement} img
+ * @param {number} boxX, boxY, boxW, boxH - Koordinat kotak foto
+ * @param {number} radius - Border radius
+ * @param {object} options - { zoom: 1.0, offsetX: 0, offsetY: 0, alignY: 0.12 }
+ */
+export function drawFittedPhoto(ctx, img, boxX, boxY, boxW, boxH, radius, options = {}) {
+  const { zoom = 1.0, offsetX = 0, offsetY = 0, alignY = 0.12 } = options
+
+  const { w: iw, h: ih } = imageSize(img)
+  if (!iw || !ih || boxW <= 0 || boxH <= 0) return
+
+  ctx.save()
+
+  // 1. Clipping mask rounded rectangle
+  ctx.beginPath()
+  ctx.roundRect(boxX, boxY, boxW, boxH, radius)
+  ctx.clip()
+
+  // 2. Hitung rasio aspect-fill (cover) agar tidak gepeng
+  const imgRatio = iw / ih
+  const boxRatio = boxW / boxH
+
+  let drawW, drawH
+  if (imgRatio > boxRatio) {
+    // Foto lebih lebar dari kotak -> sesuaikan tinggi, crop kiri-kanan
+    drawH = boxH * zoom
+    drawW = drawH * imgRatio
+  } else {
+    // Foto lebih tinggi dari kotak -> sesuaikan lebar, crop atas-bawah
+    drawW = boxW * zoom
+    drawH = drawW / imgRatio
+  }
+
+  // 3. Posisi X di tengah, posisi Y bias ke atas (alignY = 0.12) agar kepala punya headroom
+  const dx = boxX + (boxW - drawW) / 2 + offsetX
+  const dy = boxY + (boxH - drawH) * alignY + offsetY
+
+  ctx.drawImage(img, dx, dy, drawW, drawH)
+  ctx.restore()
+
+  // 4. Gambar border kotak di atas foto
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(boxX, boxY, boxW, boxH, radius)
+  ctx.lineWidth = 4
+  ctx.strokeStyle = '#2B2B2B'
+  ctx.stroke()
+  ctx.restore()
+}
+
 /** Menggambar gambar dengan mode object-fit: cover, dipotong dari tengah */
 export function drawCoverImage(ctx, img, x, y, w, h) {
   const { w: iw, h: ih } = imageSize(img)
@@ -218,7 +271,7 @@ function drawPhotoPlaceholder(ctx, px, py, pw, ph) {
   ctx.fill()
 }
 
-function drawPhotoBox(ctx, layout, cutout, photoCfg, W, H, scale) {
+function drawPhotoBox(ctx, layout, cutout, photoCfg, W, H, scale, photoImg) {
   const { photo } = layout
   const px = (photo.x / 100) * W
   const py = (photo.y / 100) * H
@@ -236,6 +289,25 @@ function drawPhotoBox(ctx, layout, cutout, photoCfg, W, H, scale) {
 
   if (cutout) {
     drawCutoutCover(ctx, cutout, px, py, pw, ph, photoCfg?.cropY ?? 0)
+  } else if (photoImg && photoCfg?.enableBgRemoval === false) {
+    drawFittedPhoto(ctx, photoImg, px, py, pw, ph, radius, {
+      zoom: photoCfg?.zoom ?? 1.0,
+      offsetX: photoCfg?.offsetX ?? 0,
+      offsetY: photoCfg?.offsetY ?? 0,
+      alignY: photoCfg?.alignY ?? 0.12,
+    })
+    // border sudah digambar oleh drawFittedPhoto; lewati border di bawah
+    ctx.restore()
+    return
+  } else if (photoImg) {
+    drawFittedPhoto(ctx, photoImg, px, py, pw, ph, radius, {
+      zoom: photoCfg?.zoom ?? 1.0,
+      offsetX: photoCfg?.offsetX ?? 0,
+      offsetY: photoCfg?.offsetY ?? 0,
+      alignY: photoCfg?.alignY ?? 0.12,
+    })
+    ctx.restore()
+    return
   } else {
     drawPhotoPlaceholder(ctx, px, py, pw, ph)
   }
@@ -304,7 +376,7 @@ function drawTextFields(ctx, layout, student, W, H, scale) {  const { text, fiel
 /**
  * Render kartu sisi depan ke canvas (default 1028 × 650 px = 300 PPI).
  */
-export function renderCard(canvas, { templateImg, cutout, student, layout, photoCfg, scale = 1 }) {
+export function renderCard(canvas, { templateImg, cutout, photo, student, layout, photoCfg, scale = 1 }) {
   const W = Math.round(CARD.width * scale)
   const H = Math.round(CARD.height * scale)
   if (canvas.width !== W) canvas.width = W
@@ -322,7 +394,7 @@ export function renderCard(canvas, { templateImg, cutout, student, layout, photo
     ctx.fillRect(0, 0, W, H)
   }
 
-  drawPhotoBox(ctx, layout, cutout, photoCfg, W, H, scale)
+  drawPhotoBox(ctx, layout, cutout, photoCfg, W, H, scale, photo)
   drawTextFields(ctx, layout, student, W, H, scale)
 }
 

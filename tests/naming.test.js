@@ -91,16 +91,26 @@ test('normalizeLayout: nilai default sesuai spesifikasi & clamp input ekstrem', 
 
 test('normalizePhotoCfg: default maroon & clamp toleransi/crop', () => {
   assert.deepEqual(normalizePhotoCfg(null), {
+    enableBgRemoval: false,
     mode: 'fast',
     tolerance: 40,
     bgColor: '#9E2226',
     cropY: 0.12,
+    zoom: 1,
+    offsetX: 0,
+    offsetY: 0,
+    alignY: 0.12,
   })
   assert.deepEqual(normalizePhotoCfg({ mode: 'ai', tolerance: 999, bgColor: 'db1514', cropY: -1 }), {
+    enableBgRemoval: false,
     mode: 'ai',
     tolerance: 100,
     bgColor: '#DB1514',
     cropY: 0,
+    zoom: 1,
+    offsetX: 0,
+    offsetY: 0,
+    alignY: 0.12,
   })
   assert.equal(normalizePhotoCfg({ mode: 'lain' }).mode, 'fast')
 })
