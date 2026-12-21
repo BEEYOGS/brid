@@ -109,11 +109,101 @@ export function drawFittedPhoto(ctx, img, boxX, boxY, boxW, boxH, radius, option
  * 2. BOTTOM-ANCHOR (Bagian bawah jas selalu menempel rapat ke garis bingkai bawah)
  * 3. ANTI-GEPENG (Rasio asli foto selalu dijaga)
  */
+export function detectSubjectBounds(img) {
+  const w = img?.naturalWidth || img?.width || 0
+  const h = img?.naturalHeight || img?.height || 0
+  if (!w || !h) return { sx: 0, sy: 0, sw: w, sh: h }
+
+  const scanScale = Math.min(1, 300 / Math.max(w, h))
+  const sw = Math.round(w * scanScale)
+  const sh = Math.round(h * scanScale)
+
+  const canvas = document.createElement('canvas')
+  canvas.width = sw
+  canvas.height = sh
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  ctx.drawImage(img, 0, 0, sw, sh)
+
+  const data = ctx.getImageData(0, 0, sw, sh).data
+
+  const getPixel = (x, y) => {
+    const i = (y * sw + x) * 4
+    return [data[i], data[i + 1], data[i + 2]]
+  }
+
+  const bgLeft = getPixel(2, sh - 3)
+  const bgRight = getPixel(sw - 3, sh - 3)
+  const bgR = (bgLeft[0] + bgRight[0]) / 2
+  const bgG = (bgLeft[1] + bgRight[1]) / 2
+  const bgB = (bgLeft[2] + bgRight[2]) / 2
+
+  const isBg = (x, y) => {
+    const [r, g, b] = getPixel(x, y)
+    const dist = Math.hypot(r - bgR, g - bgG, b - bgB)
+    return dist < 42
+  }
+
+  let bottom = sh - 1
+  for (let y = sh - 1; y > sh * 0.4; y--) {
+    let nonBgCount = 0
+    for (let x = 0; x < sw; x += 2) {
+      if (!isBg(x, y)) nonBgCount++
+    }
+    if (nonBgCount > sw * 0.08) {
+      bottom = y
+      break
+    }
+  }
+
+  let left = 0
+  for (let x = 0; x < sw * 0.35; x++) {
+    let nonBgCount = 0
+    for (let y = Math.floor(sh * 0.35); y <= bottom; y += 2) {
+      if (!isBg(x, y)) nonBgCount++
+    }
+    if (nonBgCount > 3) {
+      left = x
+      break
+    }
+  }
+
+  let right = sw - 1
+  for (let x = sw - 1; x > sw * 0.65; x--) {
+    let nonBgCount = 0
+    for (let y = Math.floor(sh * 0.35); y <= bottom; y += 2) {
+      if (!isBg(x, y)) nonBgCount++
+    }
+    if (nonBgCount > 3) {
+      right = x
+      break
+    }
+  }
+
+  const padX = Math.round(sw * 0.02)
+  left = Math.max(0, left - padX)
+  right = Math.min(sw - 1, right + padX)
+
+  const inv = 1 / scanScale
+  return {
+    sx: Math.floor(left * inv),
+    sy: 0,
+    sw: Math.ceil((right - left) * inv),
+    sh: Math.ceil(bottom * inv),
+  }
+}
+
+export const autoCropRedMargin = detectSubjectBounds
+export const autoTrimRedMargin = detectSubjectBounds
+
 export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radius, options = {}) {
   const zoom = Math.max(1.0, options.zoom ?? 1.0)
   const offsetX = options.offsetX ?? 0
   const offsetY = options.offsetY ?? 0
-  const bleed = options.bottomBleed ?? 2
+  const bleed = 2
+
+  const crop = options.autoTrim === false
+    ? { sx: 0, sy: 0, sw: img.naturalWidth, sh: img.naturalHeight }
+    : detectSubjectBounds(img)
 
   ctx.save()
 
@@ -121,13 +211,13 @@ export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radiu
   ctx.roundRect(boxX, boxY, boxW, boxH, radius)
   ctx.clip()
 
-  const scaleX = (boxW + bleed * 2) / img.naturalWidth
-  const scaleY = (boxH + bleed * 2) / img.naturalHeight
+  const scaleX = (boxW + bleed * 2) / crop.sw
+  const scaleY = (boxH + bleed * 2) / crop.sh
   const baseScale = Math.max(scaleX, scaleY)
   const finalScale = baseScale * zoom
 
-  const drawW = img.naturalWidth * finalScale
-  const drawH = img.naturalHeight * finalScale
+  const drawW = crop.sw * finalScale
+  const drawH = crop.sh * finalScale
 
   let dx = boxX + (boxW - drawW) / 2 + offsetX
   let dy = (boxY + boxH + bleed) - drawH + offsetY
@@ -140,7 +230,11 @@ export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radiu
   const maxDy = boxY - bleed
   dy = Math.min(maxDy, Math.max(minDy, dy))
 
-  ctx.drawImage(img, dx, dy, drawW, drawH)
+  ctx.drawImage(
+    img,
+    crop.sx, crop.sy, crop.sw, crop.sh,
+    dx, dy, drawW, drawH
+  )
 
   ctx.restore()
 
