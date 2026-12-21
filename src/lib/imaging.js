@@ -221,13 +221,16 @@ function drawPassportComposition(ctx, img, boxX, boxY, boxW, boxH, radius, metri
   if (!iw || !ih) return false
 
   // Komposisi pas foto: tinggi kepala konsisten, wajah di tengah, ruang atas kepala.
-  const headFraction = 0.56
-  const headroom = 0.06 + cropY * 0.22
+  // Lebih konservatif agar kepala tidak kepotong.
+  const headFraction = 0.50
+  const headroom = 0.08 + cropY * 0.18
   let scale = ((headFraction * boxH) / metrics.headH) * zoom
 
-  // Pastikan gambar tetap menutupi kotak (no gaps)
+  // Pastikan gambar tetap menutupi kotak (no gaps) tapi jangan over-zoom
   const minScale = Math.max(boxW / iw, boxH / ih)
   if (scale < minScale) scale = minScale
+  const maxScale = minScale * 1.8
+  if (scale > maxScale) scale = maxScale
 
   const drawW = iw * scale
   const drawH = ih * scale
@@ -243,6 +246,14 @@ function drawPassportComposition(ctx, img, boxX, boxY, boxW, boxH, radius, metri
   const minDy = boxY + boxH - drawH
   const maxDy = boxY
   dy = Math.min(maxDy, Math.max(minDy, dy))
+
+  // Safety: pastikan bagian atas kepala tidak terpotong kotak
+  const headTop = dy + metrics.top * scale
+  if (headTop < boxY - 2) {
+    dy = boxY + 2 - metrics.top * scale
+    // re-clamp bawah
+    if (dy > maxDy) dy = maxDy
+  }
 
   ctx.save()
   ctx.beginPath()
