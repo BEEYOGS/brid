@@ -23,7 +23,7 @@ export const DEFAULT_LAYOUT = {
   },
   text: {
     sizePt: 7,
-    color: '#333333',
+    color: '#000000',
     maxWidth: 42,
     autoShrink: true,
     uppercase: true,

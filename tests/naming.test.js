@@ -66,7 +66,7 @@ test('normalizeLayout: nilai default sesuai spesifikasi & clamp input ekstrem', 
     borderColor: '#2B2B2B',
   })
   assert.equal(layout.text.sizePt, 7)
-  assert.equal(layout.text.color, '#333333')
+  assert.equal(layout.text.color, '#000000')
   assert.equal(layout.text.maxWidth, 42)
   assert.equal(layout.text.autoShrink, true)
   assert.deepEqual(layout.fields.nama, { x: 41.2, y: 43.2 })
@@ -84,7 +84,7 @@ test('normalizeLayout: nilai default sesuai spesifikasi & clamp input ekstrem', 
   assert.equal(wild.photo.borderColor, '#2B2B2B')
   assert.equal(wild.text.sizePt, 24)
   assert.equal(wild.text.maxWidth, 10)
-  assert.equal(wild.text.color, '#333333')
+  assert.equal(wild.text.color, '#000000')
   assert.equal(wild.text.autoShrink, true)
   assert.deepEqual(wild.fields.nama, { x: 96, y: 2 })
 })
