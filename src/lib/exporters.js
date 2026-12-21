@@ -1,5 +1,5 @@
 import { CARD } from './constants.js'
-import { renderCard, renderBack } from './imaging.js'
+import { renderCard, renderBack, loadImage } from './imaging.js'
 import { getCutout, canvasToBlob } from './background.js'
 import { setPngDpi, setJpegDpi } from './dpi.js'
 import { buildBatchName, buildCardFileName, downloadBlob, nextFrame } from './utils.js'
@@ -55,12 +55,18 @@ export function exportNames(exportCfg, cardCount, pageCount) {
 async function renderStudentCanvas(canvas, params) {
   const { student, templateImg, layout, photoCfg } = params
   let cutout = null
+  let photo = null
   if (student.photo) {
-    cutout = await getCutout(student.photo, photoCfg, { maxDim: 1280, cache: true })
+    if (photoCfg?.enableBgRemoval) {
+      cutout = await getCutout(student.photo, photoCfg, { maxDim: 1280, cache: true })
+    } else if (student.photo.url) {
+      photo = await loadImage(student.photo.url)
+    }
   }
   renderCard(canvas, {
     templateImg,
     cutout,
+    photo,
     student,
     layout,
     photoCfg,

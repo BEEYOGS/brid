@@ -103,6 +103,7 @@ export default function TemplateStep({
   onPhotoCfgChange,
   previewStudent,
   previewCutout,
+  previewPhotoImg,
   fontsReady,
   onTemplateFile,
   onResetTemplate,

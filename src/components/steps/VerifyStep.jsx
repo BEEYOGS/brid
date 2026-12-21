@@ -13,7 +13,7 @@ import {
 import { ColorInput, ProgressBar } from '../ui'
 import { ShuffleLoader } from '../nyx/ShuffleLoader'
 import { CARD, PHOTO_COLOR_PRESETS, STATUS_META } from '../../lib/constants'
-import { renderCard } from '../../lib/imaging'
+import { renderCard, loadImage } from '../../lib/imaging'
 import { getCutout } from '../../lib/background'
 import { countStatuses } from '../../lib/matching'
 import { cn, formatNumber } from '../../lib/utils'
@@ -165,17 +165,27 @@ export default function VerifyStep({
         if (cancelled) return
         const student = students[i]
         let cutout = null
+        let photo = null
         if (student.photo) {
-          try {
-            cutout = await getCutout(student.photo, photoCfg, { maxDim: 360, cache: false })
-          } catch {
-            cutout = null
+          if (photoCfg?.enableBgRemoval) {
+            try {
+              cutout = await getCutout(student.photo, photoCfg, { maxDim: 360, cache: false })
+            } catch {
+              cutout = null
+            }
+          } else if (student.photo.url) {
+            try {
+              photo = await loadImage(student.photo.url)
+            } catch {
+              photo = null
+            }
           }
         }
         if (cancelled) return
         renderCard(canvas, {
           templateImg: frontImg,
           cutout,
+          photo,
           student,
           layout,
           photoCfg,

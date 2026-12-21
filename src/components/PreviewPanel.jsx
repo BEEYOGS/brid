@@ -2,6 +2,7 @@ import { AlertCircle, Image as ImageIcon, Lock, RefreshCw } from 'lucide-react'
 import CardCanvas from './CardCanvas'
 import { Spinner, StatusBadge } from './ui'
 import { CardStage } from './magic/CardStage'
+import { useImageElement } from '../hooks/useImageElement'
 import { cn, initialsOf } from '../lib/utils'
 
 export default function PreviewPanel({
@@ -19,6 +20,8 @@ export default function PreviewPanel({
   const { cutout, loading, error, reload } = cutoutState
   const isFront = side === 'front'
   const noPhoto = !student?.photo
+  const enableBgRemoval = Boolean(photoCfg?.enableBgRemoval)
+  const photoImg = useImageElement(!enableBgRemoval && student?.photo?.url ? student.photo.url : null).img
 
   return (
     <aside className="space-y-4">
@@ -70,7 +73,8 @@ export default function PreviewPanel({
               <>
                 <CardCanvas
                   templateImg={frontImg}
-                  cutout={noPhoto ? null : cutout}
+                  cutout={enableBgRemoval && !noPhoto ? cutout : null}
+                  photo={enableBgRemoval ? null : photoImg}
                   student={student}
                   layout={layout}
                   photoCfg={photoCfg}

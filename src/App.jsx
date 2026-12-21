@@ -282,7 +282,8 @@ export default function App() {
   }, [students, previewId])
 
   const previewStudentId = students.length ? previewStudent.id : null
-  const cutoutState = useCutout(previewStudent?.photo || null, photoCfg)
+  const cutoutState = useCutout(photoCfg?.enableBgRemoval ? (previewStudent?.photo || null) : null, photoCfg)
+  const previewPhotoImg = useImageElement(previewStudent?.photo?.url || null).img
 
   // ============ Efek samping ============
   // Simpan preset otomatis (debounce)
@@ -746,6 +747,7 @@ export default function App() {
                 onPhotoCfgChange={handlePhotoCfgChange}
                 previewStudent={previewStudent}
                 previewCutout={cutoutState.cutout}
+                previewPhotoImg={previewPhotoImg}
                 fontsReady={fontsReady}
                 onTemplateFile={handleTemplateFile}
                 onResetTemplate={handleResetTemplate}

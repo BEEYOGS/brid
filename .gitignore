@@ -9,3 +9,4 @@ _inspect_xlsx.py
 .env
 .env.*
 .DS_Store
+.vercel
