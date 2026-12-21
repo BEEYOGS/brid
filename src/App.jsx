@@ -651,6 +651,24 @@ export default function App() {
 
   const handleSelectPreview = useCallback((id) => setPreviewId(id), [])
 
+  const handleDownloadPreview = useCallback(async (format = 'jpg') => {
+    if (!previewStudent || previewStudent.isSample) {
+      notify('Pilih mahasiswa dulu (bukan data contoh) untuk mengunduh kartu.', 'warning')
+      return
+    }
+    if (!frontImg) {
+      notify('Template depan belum siap.', 'warning')
+      return
+    }
+    try {
+      const { runSingleImage } = await import('./lib/exporters')
+      await runSingleImage({ student: previewStudent, format, frontImg, layout, photoCfg })
+      notify(`Kartu ${previewStudent.nama || 'mahasiswa'} diunduh (${format.toUpperCase()}).`, 'success')
+    } catch (error) {
+      notify(error?.message || 'Gagal mengunduh kartu.', 'error')
+    }
+  }, [previewStudent, frontImg, layout, photoCfg, notify])
+
   // ============ Command palette ============
   const commands = useMemo(
     () => [
@@ -658,11 +676,12 @@ export default function App() {
       { id: 'step-2', label: 'Ke Langkah 2 · Data & Folder Foto', hint: '02', keywords: 'excel data foto folder', icon: Database, run: () => goToStep(2) },
       { id: 'step-3', label: 'Ke Langkah 3 · Verifikasi & Latar Foto', hint: '03', keywords: 'verifikasi latar background', icon: BadgeCheck, enabled: hasStudents, run: () => goToStep(3) },
       { id: 'step-4', label: 'Ke Langkah 4 · Generate & Download', hint: '04', keywords: 'ekspor export pdf png download', icon: Download, enabled: hasStudents, run: () => goToStep(4) },
+      { id: 'download-preview', label: 'Unduh kartu pratinjau (JPG)', keywords: 'download unduh kartu preview jpg', icon: Download, enabled: hasStudents && Boolean(frontImg), run: () => handleDownloadPreview('jpg') },
       { id: 'sample', label: 'Muat data contoh (Excel)', keywords: 'contoh sample excel', icon: Sparkles, run: () => handleLoadSampleExcel() },
       { id: 'theme', label: theme === 'dark' ? 'Aktifkan tema terang' : 'Aktifkan tema gelap', hint: 'T', keywords: 'tema theme gelap terang dark light', icon: theme === 'dark' ? Sun : Moon, run: toggleTheme },
       { id: 'help', label: 'Buka panduan', hint: '?', keywords: 'help bantuan panduan', icon: HelpCircle, run: () => setHelpOpen(true) },
     ],
-    [goToStep, handleLoadSampleExcel, hasStudents, theme, toggleTheme],
+    [goToStep, handleLoadSampleExcel, handleDownloadPreview, hasStudents, frontImg, theme, toggleTheme],
   )
 
   // ============ Render ============
@@ -958,6 +977,8 @@ export default function App() {
               layout={layout}
               photoCfg={photoCfg}
               fontsReady={fontsReady}
+              onDownloadPreview={handleDownloadPreview}
+              canDownload={hasStudents && Boolean(frontImg) && !previewStudent?.isSample}
             />
           </div>
         </div>

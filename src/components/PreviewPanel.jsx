@@ -1,4 +1,4 @@
-import { AlertCircle, Image as ImageIcon, Lock, RefreshCw } from 'lucide-react'
+import { AlertCircle, Download, Image as ImageIcon, Lock, RefreshCw } from 'lucide-react'
 import CardCanvas from './CardCanvas'
 import { Spinner, StatusBadge } from './ui'
 import { CardStage } from './magic/CardStage'
@@ -16,6 +16,8 @@ export default function PreviewPanel({
   layout,
   photoCfg,
   fontsReady,
+  onDownloadPreview,
+  canDownload = false,
 }) {
   const { cutout, loading, error, reload } = cutoutState
   const isFront = side === 'front'
@@ -164,6 +166,30 @@ export default function PreviewPanel({
               <p className="mt-0.5 text-[11px] font-medium text-slate-700">{Math.round((photoCfg?.cropY ?? 0.12) * 100)}%</p>
             </div>
           </div>
+
+          {onDownloadPreview && (
+            <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+              <button
+                type="button"
+                onClick={() => onDownloadPreview('jpg')}
+                disabled={!canDownload}
+                className="btn-outline btn-sm"
+                title="Unduh kartu yang sedang dipratinjau sebagai JPG"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Unduh JPG
+              </button>
+              <button
+                type="button"
+                onClick={() => onDownloadPreview('png')}
+                disabled={!canDownload}
+                className="btn-ghost btn-sm"
+                title="Unduh kartu yang sedang dipratinjau sebagai PNG"
+              >
+                PNG
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

@@ -113,6 +113,7 @@ export default function VerifyStep({
   const [thumbs, setThumbs] = useState({})
   const [renderState, setRenderState] = useState({ running: false, done: 0, total: students.length, error: null })
   const [filter, setFilter] = useState('all')
+  const [query, setQuery] = useState('')
   const [reloadNonce, setReloadNonce] = useState(0)
   // Grid berisi 153 kartu: tampilkan bertahap agar mount awal tidak membekukan UI.
   const [visibleCount, setVisibleCount] = useState(24)
@@ -124,7 +125,7 @@ export default function VerifyStep({
 
   useEffect(() => {
     setVisibleCount(24)
-  }, [filter, students])
+  }, [filter, students, query])
 
   useEffect(() => {
     let cancelled = false
@@ -240,11 +241,22 @@ export default function VerifyStep({
   ])
 
   const filtered = useMemo(() => {
-    if (filter === 'all') return students
-    if (filter === 'ready') return students.filter((s) => s.status === 'exact' || s.status === 'manual')
-    if (filter === 'review') return students.filter((s) => s.status === 'review')
-    return students.filter((s) => s.status === 'missing' || !s.photo)
-  }, [students, filter])
+    const q = query.trim().toLowerCase()
+    return students.filter((s) => {
+      const byStatus =
+        filter === 'all'
+          ? true
+          : filter === 'ready'
+            ? s.status === 'exact' || s.status === 'manual'
+            : filter === 'review'
+              ? s.status === 'review'
+              : s.status === 'missing' || !s.photo
+      if (!byStatus) return false
+      if (!q) return true
+      const hay = `${s.nama || ''} ${s.nim || ''} ${s.prodi || ''} ${s.photoName || ''}`.toLowerCase()
+      return hay.includes(q)
+    })
+  }, [students, filter, query])
 
   const filterCounts = {
     all: stats.total,
@@ -626,50 +638,68 @@ export default function VerifyStep({
             </div>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {FILTERS.map((item) => {
-                const active = filter === item.key
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => setFilter(item.key)}
-                    aria-pressed={active}
-                    className={cn(
-                      'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[10px] uppercase tracking-wider transition',
-                      active
-                        ? 'border-transparent bg-slate-900 text-white'
-                        : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50',
-                    )}
-                  >
-                    {item.label}
-                    <span className={cn('tabular-nums', active ? 'text-white/70' : 'text-slate-400')}>{filterCounts[item.key]}</span>
-                  </button>
-                )
-              })}
+          <div className="mt-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {FILTERS.map((item) => {
+                  const active = filter === item.key
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setFilter(item.key)}
+                      aria-pressed={active}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[10px] uppercase tracking-wider transition',
+                        active
+                          ? 'border-transparent bg-slate-900 text-white'
+                          : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50',
+                      )}
+                    >
+                      {item.label}
+                      <span className={cn('tabular-nums', active ? 'text-white/70' : 'text-slate-400')}>{filterCounts[item.key]}</span>
+                    </button>
+                  )
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  const missing = students.filter((s) => s.status === 'missing' || !s.photo)
+                  if (!missing.length) {
+                    notify?.('Semua mahasiswa sudah punya foto.', 'success')
+                    return
+                  }
+                  const text = missing.map((s, i) => `${i + 1}. ${s.nama}${s.nim ? ` (${s.nim})` : ''}`).join('\n')
+                  try {
+                    await navigator.clipboard.writeText(text)
+                    notify?.(`${missing.length} nama tanpa foto disalin.`, 'success')
+                  } catch {
+                    window.prompt('Salin daftar nama tanpa foto:', text)
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                title="Salin daftar mahasiswa yang belum punya foto"
+              >
+                Salin nama tanpa foto
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={async () => {
-                const missing = students.filter((s) => s.status === 'missing' || !s.photo)
-                if (!missing.length) {
-                  notify?.('Semua mahasiswa sudah punya foto.', 'success')
-                  return
-                }
-                const text = missing.map((s, i) => `${i + 1}. ${s.nama}${s.nim ? ` (${s.nim})` : ''}`).join('\n')
-                try {
-                  await navigator.clipboard.writeText(text)
-                  notify?.(`${missing.length} nama tanpa foto disalin.`, 'success')
-                } catch {
-                  window.prompt('Salin daftar nama tanpa foto:', text)
-                }
-              }}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
-              title="Salin daftar mahasiswa yang belum punya foto"
-            >
-              Salin nama tanpa foto
-            </button>
+            <div className="flex items-center gap-2">
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Cari nama / NIM / prodi..."
+                className="input h-9 max-w-xs"
+                aria-label="Cari mahasiswa di verifikasi"
+              />
+              {query && (
+                <button type="button" onClick={() => setQuery('')} className="btn-ghost btn-sm">
+                  Bersihkan
+                </button>
+              )}
+              <span className="text-[11px] text-slate-500">{filtered.length} tampil</span>
+            </div>
           </div>
         </div>
 
