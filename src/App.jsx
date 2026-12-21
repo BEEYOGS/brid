@@ -709,26 +709,15 @@ export default function App() {
                       {STEPS.length}
                     </span>
                   </p>
-                  <div className="relative mt-3 inline-block">
+                  <div className="mt-3">
                     <h2
                       key={stepMeta.id}
-                      className="animate-rise max-w-[18ch] text-[clamp(2.25rem,1rem+5vw,5rem)] font-semibold leading-[0.92] tracking-[-0.06em] text-slate-900"
+                      className="max-w-[14ch] text-[clamp(2rem,1.1rem+3.6vw,4.25rem)] font-semibold leading-[0.96] tracking-[-0.05em] text-slate-900"
                     >
-                      {(() => {
-                        const words = stepMeta.title.split(' ')
-                        const last = words.pop()
-                        return (
-                          <>
-                            {words.join(' ')}{' '}
-                            <span className="animate-gradient-text bg-[image:var(--gradient-brand)] bg-clip-text text-transparent">
-                              {last}
-                            </span>
-                          </>
-                        )
-                      })()}
+                      {stepMeta.title}
                     </h2>
+                    <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600">{stepMeta.description}</p>
                   </div>
-                  <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-500">{stepMeta.description}</p>
                 </div>
                 {excel && (
                   <div className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500 sm:inline-flex">
@@ -742,52 +731,104 @@ export default function App() {
                 )}
               </div>
 
-              {/* Stepper cepat */}
-              <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {STEPS.map((item) => {
-                  const active = item.id === step
-                  const done = item.id < step
-                  const locked = item.id >= 3 && !hasStudents
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => !locked && goToStep(item.id)}
-                      disabled={locked}
-                      className={cn(
-                        'group relative flex items-center gap-3 rounded-xl border px-3 py-3 text-left transition',
-                        active
-                          ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] shadow-[var(--shadow-soft)]'
-                          : done
-                            ? 'border-emerald-200/70 bg-emerald-50/50 dark:border-emerald-500/20 dark:bg-emerald-500/5'
-                            : 'border-slate-200/70 bg-white/60 hover:bg-white dark:bg-white/[0.03]',
-                        locked && 'cursor-not-allowed opacity-50',
-                      )}
-                      aria-current={active ? 'step' : undefined}
-                    >
-                      <span
-                        className={cn(
-                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-semibold',
-                          active
-                            ? 'bg-[image:var(--gradient-brand)] text-[var(--on-accent)]'
-                            : done
-                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-                              : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300',
-                        )}
-                      >
-                        {done ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : `0${item.id}`}
-                      </span>
-                      <span className="min-w-0">
-                        <span className={cn('block truncate text-[12px] font-semibold', active ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-200')}>
-                          {item.short}
-                        </span>
-                        <span className="block truncate font-mono text-[9px] uppercase tracking-[0.12em] text-slate-500">
-                          {active ? 'Sedang aktif' : done ? 'Selesai' : locked ? 'Butuh data' : 'Siap'}
-                        </span>
-                      </span>
-                    </button>
-                  )
-                })}
+              {/* Alur pohon kerja */}
+              <div className="mt-6 rounded-2xl border border-slate-200/80 bg-white/70 p-4 backdrop-blur dark:bg-white/[0.03]">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Alur Kerja</p>
+                  <p className="text-[11px] text-slate-500">Sumber data &rarr; verifikasi &rarr; hasil</p>
+                </div>
+                <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)_24px_minmax(0,1fr)] lg:items-center">
+                  {/* Sumber */}
+                  <div className="space-y-2">
+                    {[
+                      { id: 1, label: 'Template', detail: templates.front?.name || 'Pilih template depan', ok: Boolean(templates.front) },
+                      { id: 2, label: 'Data Excel', detail: excel?.fileName ? `${excel.fileName} · ${formatNumber(students.length)} baris` : 'Belum ada file', ok: Boolean(excel) },
+                      { id: 2, label: 'Folder Foto', detail: folder.name ? `${folder.name} · ${formatNumber(allPhotos.length)} foto` : 'Belum ada folder', ok: allPhotos.length > 0, stepTarget: 2 },
+                    ].map((node, idx) => {
+                      const activeNode = step === node.id || (node.stepTarget && step === node.stepTarget)
+                      return (
+                        <button
+                          key={`${node.label}-${idx}`}
+                          type="button"
+                          onClick={() => goToStep(node.stepTarget || node.id)}
+                          className={cn(
+                            'flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition',
+                            activeNode
+                              ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)]'
+                              : node.ok
+                                ? 'border-emerald-200/70 bg-emerald-50/40 dark:border-emerald-500/20 dark:bg-emerald-500/5'
+                                : 'border-slate-200 bg-slate-50/70 hover:bg-white dark:bg-white/[0.02]',
+                          )}
+                        >
+                          <span className={cn(
+                            'mt-0.5 h-2 w-2 shrink-0 rounded-full',
+                            node.ok ? 'bg-emerald-500' : activeNode ? 'bg-brand-500' : 'bg-slate-300',
+                          )} aria-hidden="true" />
+                          <span className="min-w-0">
+                            <span className="block text-[12px] font-semibold text-slate-800 dark:text-slate-100">{node.label}</span>
+                            <span className="block truncate text-[10px] text-slate-500">{node.detail}</span>
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  <div className="hidden justify-center lg:flex" aria-hidden="true">
+                    <div className="flex flex-col items-center text-slate-300">
+                      <div className="h-px w-6 bg-slate-300" />
+                      <div className="my-1 h-16 w-px bg-slate-300" />
+                      <div className="h-px w-6 bg-slate-300" />
+                    </div>
+                  </div>
+
+                  {/* Proses */}
+                  <button
+                    type="button"
+                    onClick={() => hasStudents && goToStep(3)}
+                    disabled={!hasStudents}
+                    className={cn(
+                      'rounded-xl border px-4 py-4 text-left transition',
+                      step === 3
+                        ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)]'
+                        : hasStudents
+                          ? 'border-slate-200 bg-white hover:border-slate-300 dark:bg-white/[0.02]'
+                          : 'cursor-not-allowed border-slate-200/70 bg-slate-50/70 opacity-60',
+                    )}
+                  >
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">Langkah 3</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-900">Cocokkan &amp; Verifikasi</p>
+                    <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                      {hasStudents ? `${formatNumber(readyCount)} siap · ${formatNumber(missingCount)} perlu cek` : 'Muncul setelah data dimuat'}
+                    </p>
+                    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+                      <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${completionPct}%` }} />
+                    </div>
+                  </button>
+
+                  <div className="hidden justify-center lg:flex" aria-hidden="true">
+                    <div className="h-px w-6 bg-slate-300" />
+                  </div>
+
+                  {/* Hasil */}
+                  <button
+                    type="button"
+                    onClick={() => hasStudents && goToStep(4)}
+                    disabled={!hasStudents}
+                    className={cn(
+                      'rounded-xl border px-4 py-4 text-left transition',
+                      step === 4
+                        ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)]'
+                        : hasStudents
+                          ? 'border-slate-200 bg-white hover:border-slate-300 dark:bg-white/[0.02]'
+                          : 'cursor-not-allowed border-slate-200/70 bg-slate-50/70 opacity-60',
+                    )}
+                  >
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">Langkah 4</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-900">Ekspor</p>
+                    <p className="mt-2 text-[11px] leading-relaxed text-slate-500">PDF cetak, JPG, atau ZIP per mahasiswa.</p>
+                    <p className="mt-3 text-[11px] font-medium text-slate-700">{formatNumber(selectedCount)} kartu dipilih</p>
+                  </button>
+                </div>
               </div>
 
               {/* Ringkasan status */}
