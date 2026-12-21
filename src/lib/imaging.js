@@ -184,11 +184,16 @@ export function detectSubjectBounds(img) {
   right = Math.min(sw - 1, right + padX)
 
   const inv = 1 / scanScale
+  const outSw = Math.max(1, Math.ceil((right - left) * inv))
+  const outSh = Math.max(1, Math.ceil(bottom * inv))
+  if (outSw < 4 || outSh < 4) {
+    return { sx: 0, sy: 0, sw: w, sh: h }
+  }
   return {
     sx: Math.floor(left * inv),
     sy: 0,
-    sw: Math.ceil((right - left) * inv),
-    sh: Math.ceil(bottom * inv),
+    sw: outSw,
+    sh: outSh,
   }
 }
 
@@ -201,9 +206,12 @@ export function drawPerfectPassportPhoto(ctx, img, boxX, boxY, boxW, boxH, radiu
   const offsetY = options.offsetY ?? 0
   const bleed = 2
 
-  const crop = options.autoTrim === false
+  let crop = options.autoTrim === false
     ? { sx: 0, sy: 0, sw: img.naturalWidth, sh: img.naturalHeight }
     : detectSubjectBounds(img)
+  if (!crop || crop.sw <= 0 || crop.sh <= 0) {
+    crop = { sx: 0, sy: 0, sw: img.naturalWidth, sh: img.naturalHeight }
+  }
 
   ctx.save()
 
