@@ -21,7 +21,7 @@ export default function PreviewPanel({
   const isFront = side === 'front'
   const noPhoto = !student?.photo
   const enableBgRemoval = Boolean(photoCfg?.enableBgRemoval)
-  const photoImg = useImageElement(!enableBgRemoval && student?.photo?.url ? student.photo.url : null).img
+  const photoImg = useImageElement(student?.photo?.url || null).img
 
   return (
     <aside className="space-y-4">
@@ -74,7 +74,7 @@ export default function PreviewPanel({
                 <CardCanvas
                   templateImg={frontImg}
                   cutout={enableBgRemoval && !noPhoto ? cutout : null}
-                  photo={enableBgRemoval ? null : photoImg}
+                  photo={photoImg}
                   student={student}
                   layout={layout}
                   photoCfg={photoCfg}

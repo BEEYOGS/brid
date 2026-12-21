@@ -6,6 +6,7 @@ export default function CardCanvas({
   templateImg,
   backImg,
   cutout,
+  photo,
   student,
   layout,
   photoCfg,
@@ -33,6 +34,7 @@ export default function CardCanvas({
       return
     }
     renderCard(canvas, {
+      photo,
       templateImg,
       cutout,
       student,
@@ -40,7 +42,7 @@ export default function CardCanvas({
       photoCfg,
       scale: 1,
     })
-  }, [templateImg, backImg, cutout, student, layout, photoCfg, side, fontsReady])
+  }, [templateImg, backImg, cutout, student, layout, photoCfg, photo, side, fontsReady])
 
   return (
     <canvas
