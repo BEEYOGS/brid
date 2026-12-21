@@ -702,11 +702,9 @@ export default function App() {
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div className="min-w-0">
                   <p className="label-caps flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-brand-500" aria-hidden="true" />
+                    <span className="h-1.5 w-1.5 bg-slate-900" aria-hidden="true" />
                     <span>
-                      Langkah{' '}
-                      <span className="bg-[image:var(--gradient-brand)] bg-clip-text text-transparent">{stepMeta.id}</span> /{' '}
-                      {STEPS.length}
+                      Langkah {stepMeta.id} / {STEPS.length}
                     </span>
                   </p>
                   <div className="mt-3">
@@ -800,8 +798,8 @@ export default function App() {
                     <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
                       {hasStudents ? `${formatNumber(readyCount)} siap · ${formatNumber(missingCount)} perlu cek` : 'Muncul setelah data dimuat'}
                     </p>
-                    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
-                      <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${completionPct}%` }} />
+                    <div className="mt-3 h-1.5 overflow-hidden rounded-sm bg-slate-200 dark:bg-white/10">
+                      <div className="h-full rounded-sm bg-emerald-600 transition-all" style={{ width: `${completionPct}%` }} />
                     </div>
                   </button>
 
@@ -841,8 +839,8 @@ export default function App() {
                 <div className="rounded-xl border border-slate-200/70 bg-white/70 px-4 py-3 backdrop-blur dark:bg-white/[0.03]">
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">Siap Cetak</p>
                   <p className="mt-1 text-2xl font-semibold tracking-tight text-emerald-600">{formatNumber(readyCount)}</p>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
-                    <div className="h-full rounded-full bg-[image:var(--gradient-brand)] transition-all" style={{ width: `${completionPct}%` }} />
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-sm bg-slate-200 dark:bg-white/10">
+                    <div className="h-full rounded-sm bg-slate-900 transition-all dark:bg-white" style={{ width: `${completionPct}%` }} />
                   </div>
                   <p className="mt-1 text-[11px] text-slate-500">{completionPct}% foto cocok</p>
                 </div>

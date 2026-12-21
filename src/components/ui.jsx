@@ -194,14 +194,14 @@ export function Toggle({ checked, onChange, label, description, disabled = false
         disabled={disabled}
         onClick={toggle}
         className={cn(
-          'relative mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
-          checked ? 'bg-[image:var(--gradient-brand)]' : 'bg-slate-300',
+          'relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-[6px] border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2',
+          checked ? 'border-slate-900 bg-slate-900' : 'border-slate-300 bg-slate-100',
         )}
       >
         <span
           className={cn(
-            'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
-            checked ? 'translate-x-[18px]' : 'translate-x-0.5',
+            'inline-block h-4 w-4 transform rounded-[4px] bg-white shadow-sm transition-transform',
+            checked ? 'translate-x-[22px]' : 'translate-x-1',
           )}
         />
       </button>
@@ -238,7 +238,7 @@ export function StatusBadge({ status, size = 'sm', short = false }) {
   if (!meta) {
     if (status === 'sample') {
       return (
-        <span className="badge bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-200">
+        <span className="inline-flex items-center gap-1.5 border border-slate-300 bg-slate-50 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-slate-600">
           <Sparkles className="h-3 w-3" />
           Contoh
         </span>
@@ -247,20 +247,20 @@ export function StatusBadge({ status, size = 'sm', short = false }) {
     return null
   }
   const tone = {
-    emerald: { dot: 'bg-emerald-500', text: 'text-emerald-700' },
-    amber: { dot: 'bg-amber-500', text: 'text-amber-700' },
-    rose: { dot: 'bg-rose-500', text: 'text-rose-700' },
-    sky: { dot: 'bg-sky-500', text: 'text-sky-700' },
+    emerald: { box: 'border-emerald-300 bg-emerald-50 text-emerald-800', dot: 'bg-emerald-500' },
+    amber: { box: 'border-amber-300 bg-amber-50 text-amber-800', dot: 'bg-amber-500' },
+    rose: { box: 'border-rose-300 bg-rose-50 text-rose-800', dot: 'bg-rose-500' },
+    sky: { box: 'border-sky-300 bg-sky-50 text-sky-800', dot: 'bg-sky-500' },
   }[meta.color]
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap font-medium',
-        tone?.text,
-        size === 'xs' ? 'text-[11px]' : 'text-xs',
+        'inline-flex items-center gap-1.5 whitespace-nowrap border px-2 py-0.5 font-mono uppercase tracking-[0.08em]',
+        tone?.box,
+        size === 'xs' ? 'text-[9px]' : 'text-[10px]',
       )}
     >
-      <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', tone?.dot)} aria-hidden="true" />
+      <span className={cn('h-1.5 w-1.5 shrink-0', tone?.dot)} aria-hidden="true" />
       {short ? meta.short : meta.label}
     </span>
   )

@@ -20,12 +20,12 @@ export default function ActionDock({
 }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <div className="pointer-events-auto flex w-full max-w-xl items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/90 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:w-auto">
+      <div className="pointer-events-auto flex w-full max-w-xl items-center gap-1.5 rounded-lg border border-slate-300 bg-white/95 p-1.5 shadow-[0_8px_30px_-16px_rgba(0,0,0,0.35)] backdrop-blur-md sm:w-auto">
         <button
           type="button"
           onClick={onBack}
           disabled={backDisabled}
-          className="btn-ghost btn-sm rounded-full"
+          className="btn-ghost btn-sm"
           aria-label="Kembali ke langkah sebelumnya"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -75,7 +75,7 @@ export default function ActionDock({
             type="button"
             onClick={onNext}
             disabled={nextDisabled}
-            className="btn-primary btn-sm relative overflow-hidden rounded-full"
+            className="btn-primary btn-sm relative overflow-hidden"
           >
             <ShimmerLayer duration={3.6} color="rgba(255,255,255,0.35)" />
             <span className="relative z-10 inline-flex items-center gap-2">

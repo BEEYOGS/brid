@@ -3,10 +3,10 @@ import { PopText } from './nyx/PopText'
 
 export default function TopBar({ onOpenHelp, onOpenCommands, theme = 'light', onToggleTheme }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-[var(--bg)]/85 backdrop-blur-xl">
-      <div className="shell flex h-16 items-center justify-between gap-3">
+    <header className="sticky top-0 z-40 border-b border-slate-300/80 bg-[var(--bg)]/92 backdrop-blur-md">
+      <div className="shell flex h-14 items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[image:var(--gradient-brand)] text-[var(--on-accent)] shadow-[var(--shadow-brand)]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-800 bg-slate-900 text-white">
             <CreditCard className="h-4 w-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">
