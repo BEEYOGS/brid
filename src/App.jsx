@@ -614,6 +614,17 @@ export default function App() {
     [notify],
   )
 
+  const handleClearManualAssignments = useCallback(() => {
+    setManualAssignments((prev) => {
+      if (!Object.keys(prev).length) {
+        notify('Tidak ada penugasan manual untuk dihapus.', 'info')
+        return prev
+      }
+      notify('Semua penugasan manual dihapus. Pencocokan otomatis dipakai kembali.', 'success')
+      return {}
+    })
+  }, [notify])
+
   const handleUploadManualPhoto = useCallback(
     (studentId, file) => {
       if (!file || !studentId) return
@@ -926,6 +937,7 @@ export default function App() {
                 previewStudentId={previewStudentId}
                 onSelectPreview={handleSelectPreview}
                 onAssignPhoto={handleAssignPhoto}
+                onClearManualAssignments={handleClearManualAssignments}
                 onUploadManualPhoto={handleUploadManualPhoto}
                 notify={notify}
               />
@@ -950,6 +962,7 @@ export default function App() {
               <ExportStep
                 students={students}
                 selectedIds={selectedIds}
+                onSelectedIdsChange={handleSelectedIdsChange}
                 previewStudent={previewStudent}
                 frontImg={frontImg}
                 backImg={backImg}

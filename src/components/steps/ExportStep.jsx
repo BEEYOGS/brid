@@ -45,6 +45,7 @@ const PAPER_OPTIONS = [
 export default function ExportStep({
   students,
   selectedIds,
+  onSelectedIdsChange,
   previewStudent,
   frontImg,
   backImg,
@@ -390,9 +391,19 @@ export default function ExportStep({
           </div>
           <div className="bg-white px-3 py-2.5">
             <p className="label-caps !text-[9px]">Halaman PDF</p>
-            <p className="mt-1 font-mono text-lg font-semibold tabular-nums leading-none text-brand-700"><NumberTicker value={pageCount} /></p>
+            <p className="mt-1 font-mono text-lg font-semibold tabular-nums leading-none text-slate-900"><NumberTicker value={pageCount} /></p>
           </div>
         </div>
+
+        {onSelectedIdsChange && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+            <span className="text-slate-500">Pilih cepat:</span>
+            <button type="button" className="font-medium text-slate-700 underline underline-offset-2 hover:text-slate-900" onClick={() => onSelectedIdsChange(new Set(students.map((s) => s.id)))}>Semua</button>
+            <button type="button" className="font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-900" onClick={() => onSelectedIdsChange(new Set(students.filter((s) => s.status === 'exact' || s.status === 'manual').map((s) => s.id)))}>Siap saja</button>
+            <button type="button" className="font-medium text-amber-700 underline underline-offset-2 hover:text-amber-900" onClick={() => onSelectedIdsChange(new Set(students.filter((s) => s.photo).map((s) => s.id)))}>Yang ada foto</button>
+            <button type="button" className="font-medium text-rose-700 underline underline-offset-2 hover:text-rose-900" onClick={() => onSelectedIdsChange(new Set())}>Kosongkan</button>
+          </div>
+        )}
 
         {noSelection && (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2.5 text-xs text-amber-800">

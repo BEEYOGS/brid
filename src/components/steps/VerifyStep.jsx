@@ -258,6 +258,28 @@ export default function VerifyStep({
     })
   }, [students, filter, query])
 
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (!filtered.length) return
+      const el = event.target
+      const typing = el instanceof HTMLElement && Boolean(el.closest('input, textarea, select, [contenteditable="true"]'))
+      if (typing) return
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+      if (event.altKey || event.ctrlKey || event.metaKey) return
+      const currentIndex = Math.max(0, filtered.findIndex((s) => s.id === previewStudentId))
+      const nextIndex = event.key === 'ArrowRight'
+        ? Math.min(filtered.length - 1, currentIndex + 1)
+        : Math.max(0, currentIndex - 1)
+      const next = filtered[nextIndex]
+      if (next && next.id !== previewStudentId) {
+        event.preventDefault()
+        onSelectPreview?.(next.id)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [filtered, previewStudentId, onSelectPreview])
+
   const filterCounts = {
     all: stats.total,
     ready: stats.exact + stats.manual,

@@ -74,6 +74,7 @@ export default function DataStep({
   previewStudentId,
   onSelectPreview,
   onAssignPhoto,
+  onClearManualAssignments,
   onUploadManualPhoto,
   notify,
 }) {
@@ -779,6 +780,19 @@ export default function DataStep({
                   >
                     Kosongkan
                   </button>
+                  {onClearManualAssignments && (
+                    <>
+                      <span className="text-slate-300" aria-hidden="true">/</span>
+                      <button
+                        type="button"
+                        onClick={() => onClearManualAssignments()}
+                        className="font-medium text-slate-600 hover:text-rose-700 hover:underline"
+                        title="Hapus semua pilihan foto manual dan pakai hasil otomatis"
+                      >
+                        Reset manual
+                      </button>
+                    </>
+                  )}
                 </div>
                 <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
                   {filtered.length} / {students.length} baris

@@ -59,27 +59,73 @@ export function normalizePhotoCfg(input) {
 
 export function loadSavedPreset() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    return {
-      layout: normalizeLayout(parsed.layout),
-      photoCfg: normalizePhotoCfg(parsed.photoCfg),
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    // format baru (slots)
+    if (Array.isArray(parsed?.slots) && parsed.slots.length) {
+      const first = parsed.slots[0];
+      return {
+        layout: normalizeLayout(first.layout),
+        photoCfg: normalizePhotoCfg(first.photoCfg),
+      };
     }
+    // format lama (single)
+    if (parsed?.layout) {
+      return {
+        layout: normalizeLayout(parsed.layout),
+        photoCfg: normalizePhotoCfg(parsed.photoCfg),
+      };
+    }
+    return null;
   } catch {
-    return null
+    return null;
   }
 }
 
-export function savePresetToStorage(layout, photoCfg) {
+export function getPresetSlots() {
   try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ version: 1, savedAt: new Date().toISOString(), layout, photoCfg }),
-    )
-    return true
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed?.slots)) return parsed.slots;
+    // format lama -> jadikan 1 slot
+    if (parsed?.layout) {
+      return [{ id: 1, savedAt: parsed.savedAt || null, layout: parsed.layout, photoCfg: parsed.photoCfg }];
+    }
+    return [];
   } catch {
-    return false
+    return [];
+  }
+}
+
+export function savePresetToStorage(layout, photoCfg, slot) {
+  try {
+    let slots = [];
+    try {
+      const existing = localStorage.getItem(STORAGE_KEY);
+      if (existing) {
+        const parsed = JSON.parse(existing);
+        slots = Array.isArray(parsed?.slots) ? parsed.slots : [];
+      }
+    } catch {
+      /* abaikan */
+    }
+    const id = typeof slot === 'number' ? slot : slots.length + 1;
+    const next = {
+      id,
+      savedAt: new Date().toISOString(),
+      layout,
+      photoCfg,
+    };
+    const idx = slots.findIndex((s) => s.id === id);
+    if (idx >= 0) slots[idx] = next;
+    else slots.push(next);
+    slots = slots.slice(-3);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, savedAt: new Date().toISOString(), slots }));
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -90,17 +136,17 @@ export function buildPresetPayload(layout, photoCfg) {
     exportedAt: new Date().toISOString(),
     layout,
     photoCfg,
-  }
+  };
 }
 
 export function parsePresetPayload(input) {
-  if (!input || typeof input !== 'object') throw new Error('Format preset tidak dikenali.')
-  const layoutSource = input.layout && typeof input.layout === 'object' ? input.layout : input
+  if (!input || typeof input !== 'object') throw new Error('Format preset tidak dikenali.');
+  const layoutSource = input.layout && typeof input.layout === 'object' ? input.layout : input;
   if (!layoutSource.photo || !layoutSource.fields || !layoutSource.text) {
-    throw new Error('File preset tidak memiliki data tata letak yang lengkap.')
+    throw new Error('File preset tidak memiliki data tata letak yang lengkap.');
   }
   return {
     layout: normalizeLayout(layoutSource),
     photoCfg: input.photoCfg ? normalizePhotoCfg(input.photoCfg) : null,
-  }
+  };
 }
